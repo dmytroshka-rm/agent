@@ -11,6 +11,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./theme.css">
 <style>
+.dim{position:absolute;inset:0;background:rgba(19,27,46,.45);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 20px 28px;animation:rise .25s ease-out}
+.grab{width:40px;height:5px;border-radius:3px;background:#7D8699;margin:0 auto 12px}
+.danger{color:#A3201C}
 
 </style>
 </helmet>
@@ -19,14 +23,14 @@
   <div class="body">
     <div class="pad" style="padding-top: 4px">
       <div class="stack" style="background: #1B2A4A; color: #FFFFFF; border-radius: 24px; padding: 20px; gap: 6px">
-        <span class="pill" style="align-self: flex-start; background: #FFFFFF; border-color: #FFFFFF; color: #131B2E">Пробні дні</span>
-        <span class="d2" style="margin-top: 8px">Premium · рік</span>
-        <span class="s" style="color: #C9D2E3">Безкоштовно по 31 грудня включно. Перша оплата — 1 січня</span>
+        <span class="pill" style="align-self: flex-start; background: #FFFFFF; border-color: #FFFFFF; color: #131B2E">{{badge}}</span>
+        <span class="d2" style="margin-top: 8px">{{planT}}</span>
+        <span class="s" style="color: #C9D2E3">{{planS}}</span>
       </div>
     </div>
     <div class="list pad" style="padding-top: 10px">
-      <div class="li"><span class="grow">Потім</span><b>999 ₴ на рік</b></div>
-      <div class="li"><span class="grow">Нагадаю про оплату</span><b>30 грудня</b></div>
+      <div class="li"><span class="grow">{{priceL}}</span><b>{{price}}</b></div>
+      <div class="li"><span class="grow">{{remL}}</span><b>{{rem}}</b></div>
       <div class="li"><span class="grow">Оплата через</span><b>App Store</b></div>
     </div>
     <section class="pad" style="padding-top: 18px; padding-bottom: 16px">
@@ -40,14 +44,94 @@
     </section>
   </div>
   <div class="stack pad" style="gap: 4px; padding-top: 10px; padding-bottom: 24px">
-    <button class="key light">Керувати в App Store</button>
-    <button class="ghost">Перейти на місячний план</button>
+    <sc-if value="{{note}}" hint-placeholder-val="{{false}}"><p class="s" role="status" style="text-align: center; color: #131B2E">{{note}}</p></sc-if>
+    <button class="key light" onClick="{{manage}}">Керувати в App Store</button>
+    <button class="ghost" onClick="{{switchPlan}}">{{switchL}}</button>
   </div>
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+    <div class="dim" onClick="{{close}}"></div>
+    <div class="sheet" role="dialog" aria-label="Керувати в App Store">
+      <div class="grab"></div>
+      <h2 class="d3" style="margin: 0 0 8px">Підписки в App Store</h2>
+      <p class="s" style="margin: 0 0 16px; color: #4A5468">Тут відкриється системний екран підписок iPhone. Скасувати чи змінити оплату можна лише там.</p>
+      <p class="xs" style="margin: 0 0 16px; border-left: 4px solid #2F4FB5; padding: 6px 10px; background: #FFFFFF">Примітка для розробки: виклик showManageSubscriptions.</p>
+      <button class="key light" style="width: 100%" onClick="{{close}}">Зрозуміло</button>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  ctx() { try { return JSON.parse(sessionStorage.getItem('lh.ctx') || '{}'); } catch (e) { return {}; } }
+  setCtx(o) { try { sessionStorage.setItem('lh.ctx', JSON.stringify(Object.assign(this.ctx(), o))); } catch (e) {} }
+  mark(id, t) { const c = this.ctx().counted || {}; c[id] = t || ''; this.setCtx({ counted: c }); }
+  tasks() { const B = {
+    shower: { title: 'Душ', low: 'душ', when: 'Після пробудження, з 10:00', mins: 10, icon: 'i-shower', remind: 'о 10:00', last: 'учора, 10:30',
+      steps: ['Взяти рушник і чисту білизну', 'Увімкнути теплу воду', 'Помитися, голову можна не мити', 'Вдягнути чисте'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вмивається морською водою і сміється від холоду.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    socks: { title: 'Чисті шкарпетки', low: 'чисті шкарпетки', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-sock', remind: 'о 10:00', last: 'учора, 10:40',
+      steps: ['Знайти чисту пару', 'Брудні одразу в кошик', 'Вдягнути'], story: 'Цей вогник запалить одне з вікон маяка. Ліна знайшла на горищі теплі шкарпетки в смужку.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    eat: { title: 'Поїсти', low: 'поїсти', when: 'Обід, з 13:30', mins: 20, icon: 'i-bowl-food', remind: 'о 13:30', last: 'учора, 14:10', photo: true,
+      steps: ['Подивитись, що вже є', 'Розігріти або зробити бутерброд', 'Сісти й поїсти', 'Тарілку в раковину'], story: 'Цей вогник запалить одне з вікон маяка. Ліна накриває стіл на двох: собі й Бризу.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Будь-що тепле або те, що вже є. Бутерброд теж рахується.',
+      cam: 'Покажи тарілку з їжею', ok: 'Бачу тарілку з гарячим. Смачного.', unsure: 'Схоже на їжу, але погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу їжі', no: 'На цьому фото їжі не видно. Можна спробувати ще раз або просто зарахувати.' },
+    water: { title: 'Склянка води', low: 'склянка води', when: 'Обід, з 13:30', mins: 1, icon: 'i-drop', remind: 'о 13:30', last: 'учора, 13:45',
+      steps: ['Взяти склянку', 'Налити води', 'Випити'], story: 'Цей вогник запалить одне з вікон маяка. Бриз п’є з миски поруч.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Одна склянка. Можна просто з‑під фільтра.' },
+    air: { title: 'Провітрити кімнату', low: 'провітрити кімнату', when: 'Обід, з 13:30', mins: 5, icon: 'i-wind', remind: 'о 13:30', last: 'позавчора',
+      steps: ['Відчинити вікно', 'Піти поїсти, поки провітрюється', 'Зачинити вікно'], story: 'Цей вогник запалить одне з вікон маяка. Ліна відчиняє віконниці назустріч морю.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Відчинити вікно і піти поїсти. Повітря зробить решту.' },
+    dishes: { title: 'Помити посуд', low: 'помити посуд', when: 'Увечері, з 19:00', mins: 15, icon: 'i-cooking-pot', remind: 'о 19:00', last: 'учора, 20:40', photo: true,
+      steps: ['Зібрати посуд у раковину', 'Замочити сковорідку в гарячій воді', 'Помити чашки й тарілки', 'Витерти стіл'], story: 'Цей вогник запалить одне з вікон маяка. Ліна якраз ставить чайник.', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      cam: 'Покажи чисту раковину або сушарку', ok: 'Чотири чисті тарілки на сушарці. Гарний вечір.', unsure: 'Схоже на кухню, але посуд погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу посуду', no: 'На цьому фото тарілок не видно. Можна спробувати ще раз або просто зарахувати.' },
+    laundry: { title: 'Розвісити прання', low: 'розвісити прання', when: 'Увечері, з 19:00', mins: 5, icon: 'i-washing-machine', remind: 'о 19:00', last: 'у середу',
+      steps: ['Дістати прання з машинки', 'Струсити кожну річ', 'Розвісити, спершу великі речі'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вішає прання на вітрі.', mo: 'evening', days: [0, 0, 1, 0, 0, 1, 0] },
+    teeth: { title: 'Почистити зуби', low: 'почистити зуби', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-tooth', remind: 'о 10:00', last: 'учора, 10:15', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка. Бриз позіхає так широко, що видно всі зуби.' },
+    bed: { title: 'Застелити ліжко', low: 'застелити ліжко', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-bed', remind: 'о 10:00', last: 'позавчора', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка. Ліна розправляє ковдру, а Бриз одразу на неї стрибає.' },
+    trash: { title: 'Винести сміття', low: 'винести сміття', when: 'Увечері, з 19:00', mins: 2, icon: 'i-trash', remind: 'о 19:00', last: 'у четвер', mo: 'evening', days: [1, 0, 0, 1, 0, 1, 0],
+      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка. Ліна несе відро до причалу, чайки проводжають її поглядом.' },
+    tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка. Ліна змітає пісок з порога, поки закипає чайник.' }
+  }; const c = this.ctx(); Object.assign(B, c.added || {}); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
+  task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
+  mode() { return this.ctx().day || 'звичайний'; }
+  dayIds(m) { const c = this.ctx(); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
+    let ids; if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
+    return ids.concat(add.filter((k) => !ids.includes(k))).filter((k) => !ar[k]); }
+  goalOf(m) { m = m || this.mode(); return m === 'легкий день' ? 1 : m === 'перший день' ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
+  dayDone(m) { const base = m === 'перший день' ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  day(m, extra) {
+    m = m || this.mode(); const c = this.ctx();
+    const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
+    const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
+    const goal = this.goalOf(m), pause = m === 'пауза', counted = !pause && n >= goal;
+    const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
+    const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
+    return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
+      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня', pauseNext: m !== 'пауза' && !!c.pauseNext };
+  }
+  fireText(k, m) {
+    m = m || this.mode(); const goal = this.goalOf(m);
+    if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
+    if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
+    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
+  }
+  park(id, v) { const p = this.ctx().parked || {}; if (v) p[id] = v; else delete p[id]; this.setCtx({ parked: p }); }
+  ret(k, d) { return (this.ctx().ret || {})[k] || d; }
+  setRet(k, v) { const r = this.ctx().ret || {}; r[k] = v; this.setCtx({ ret: r }); }
+  backHref() { const f = this.ctx().from; return f === 'now' ? 'E03a-Now.dc.html' : f === 'task' ? 'E04-Task.dc.html' : 'Main.dc.html'; }
+
+  constructor(p) { super(p); this.state = { sheet: false, note: '', v: 0 }; }
+  renderVals() {
+    const c = this.ctx(), paid = !!c.plan, month = (c.plan || c.trialPlan) === 'month';
+    const sw = () => { const nm = month ? 'year' : 'month'; this.setCtx(paid ? { plan: nm } : { trialPlan: nm }); this.setState({ v: this.state.v + 1, note: paid ? (nm === 'month' ? 'Місячний план почнеться після кінця оплаченого року.' : 'Річний план почнеться з наступної оплати.') : (nm === 'month' ? 'Після пробних днів буде 149 ₴ на місяць.' : 'Після пробних днів буде 999 ₴ на рік.') }); };
+    return { badge: paid ? 'Активна' : 'Пробні дні', planT: 'Premium · ' + (month ? 'місяць' : 'рік'),
+      planS: paid ? 'Оплачено. Наступна оплата ' + (month ? '27 січня' : '27 грудня 2027') : 'Безкоштовно по 31 грудня включно. Перша оплата 1 січня',
+      priceL: paid ? 'Ціна' : 'Потім', price: month ? '149 ₴ на місяць' : '999 ₴ на рік',
+      remL: paid ? 'Наступна оплата' : 'Нагадаю про оплату', rem: paid ? (month ? '27 січня' : '27 грудня 2027') : '30 грудня',
+      switchL: month ? 'Перейти на річний план' : 'Перейти на місячний план', switchPlan: sw, note: this.state.note,
+      sheet: this.state.sheet, manage: () => this.setState({ sheet: true }), close: () => this.setState({ sheet: false }) };
+  }
 }
 </script>
 </body>

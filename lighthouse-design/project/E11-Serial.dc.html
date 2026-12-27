@@ -33,6 +33,8 @@
 .slots b{display:block;text-align:center;font:600 12px/16px Onest;color:#5E4A00;margin-top:4px}
 .slots i{display:block;height:40px;border-radius:10px;border:2px dashed #A37A00}
 .slots i.today{border-style:solid}
+.slots i.no{border:2px dashed #7D8699;background:#F4F5F7}
+.slots i.pause{border:2px solid #7D8699;background:#E6E9EE}
 .slots i.on{border:0;background:var(--night);box-shadow:inset 0 -6px 0 #FFC93C}
 .tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .tl li{display:flex;gap:14px;padding:10px 0;border-bottom:1.5px solid var(--line)}
@@ -45,7 +47,7 @@
   <div class="body">
     <header style="position: relative; overflow: hidden; height: 300px; border-radius: 0 0 32px 32px; flex: none; background: #0B1426"><img class="artimg" src="./art/world-sea.svg" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom">
       <div class="row" style="position: relative; justify-content: space-between; padding: 12px 12px 0 20px">
-        <p class="xs" style="color: #9AA8C2">Сезон 1 · тиждень 3</p>
+        <p class="xs" style="color: #9AA8C2">{{week}}</p>
         <a href="E14-Worlds.dc.html" onClick="{{toWorlds}}" class="ghost" style="color: #FFFFFF; min-height: 44px"><span class="ic sm i-planet"></span>Світи</a>
       </div>
       <h1 class="d1" style="position: relative; color: #FFFFFF; padding: 6px 20px 0; max-width: 240px">Маяк на краю моря</h1>
@@ -54,11 +56,11 @@
     <section class="pad" style="padding-top: 20px">
       <div class="next">
         <div class="row" style="justify-content: space-between; gap: 12px">
-          <span class="stack"><span class="over">Наступна серія</span><span style="font: 600 18px/24px Onest">Серія 3 · у неділю ввечері</span></span>
+          <span class="stack"><span class="over">Наступна серія</span><span style="font: 600 18px/24px Onest">{{nextTitle}}</span></span>
           <span class="ic lg i-film-strip" style="color: #7A5300"></span>
         </div>
-        <div class="slots" role="img" aria-label="{{slotsAria}}">
-          <span><i class="on"></i><b>Пн</b></span><span><i class="on"></i><b>Вт</b></span><span><i class="on"></i><b>Ср</b></span><span><i class="on"></i><b>Чт</b></span><span><i class="on"></i><b>Пт</b></span><span><i class="{{sat}}"></i><b>Сб</b></span><span><i></i><b>Нд</b></span>
+        <div class="slots" role="img" aria-label="{{slotsAria}}" style="grid-template-columns: repeat({{cols}}, minmax(0, 1fr))">
+          <sc-for list="{{slots}}" as="x" hint-placeholder-count="7"><span><i class="{{x.c}}"></i><b>{{x.b}}</b></span></sc-for>
         </div>
         <p class="s">{{nextText}}</p>
       </div>
@@ -67,18 +69,23 @@
     <section class="pad" style="padding-top: 24px">
       <h2 class="d3" style="margin-bottom: 2px">Сцени цього тижня</h2>
       <p class="xs" style="margin: 0 0 8px">Короткі уривки. Повністю у неділю.</p>
-      <ol class="tl">
+      <sc-if value="{{hasLines}}" hint-placeholder-val="{{true}}"><ol class="tl">
         <sc-for list="{{lines}}" as="l" hint-placeholder-count="3"><li><span class="d">{{l.d}}</span><span class="s" style="color: #131B2E">{{l.t}}</span></li></sc-for>
-      </ol>
+      </ol></sc-if>
+      <sc-if value="{{noLines}}" hint-placeholder-val="{{false}}"><p class="s" style="color: #4A5468">Тут з’являтимуться уривки зі сцен твоїх днів. Перша з’явиться, щойно день буде зараховано.</p></sc-if>
     </section>
 
     <section class="pad" style="padding-top: 16px; padding-bottom: 24px">
       <h2 class="d3" style="margin-bottom: 4px">Серії сезону</h2>
-      <div class="list">
+      <sc-if value="{{first}}" hint-placeholder-val="{{false}}"><div class="list">
+        <div class="li" aria-disabled="true"><span class="thumb" style="background: #E9ECF1; color: #4A5468"><span class="ic i-lock"></span></span><span class="stack grow"><span class="t" style="font-size: 16px">1. Новий вартовий</span><span class="xs">Вийде 3 січня · зі сцен твоїх днів</span></span></div>
+      </div></sc-if>
+      <sc-if value="{{notFirst}}" hint-placeholder-val="{{true}}"><div class="list">
         <a href="E12-Episode.dc.html" onClick="{{ep1}}" class="li"><span class="thumb" style="background: linear-gradient(160deg,#2E4372,#0F1A33)"><span class="ic i-play"></span></span><span class="stack grow"><span class="t" style="font-size: 16px">1. Новий вартовий</span><span class="xs">4 сцени · переглянуто</span></span></a>
         <a href="E12-Episode.dc.html" onClick="{{ep2}}" class="li"><span class="thumb" style="background: linear-gradient(160deg,#F2B880,#3A5288)"><span class="ic i-play"></span></span><span class="stack grow"><span class="t" style="font-size: 16px">2. Човен на світанку</span><span class="xs">4 сцени · переглянуто</span></span></a>
+        <div class="li" aria-disabled="true"><span class="thumb" style="background: #E9ECF1; color: #4A5468"><span class="ic i-lock"></span></span><span class="stack grow"><span class="t" style="font-size: 16px">3. Скеля Чайок</span><span class="xs">Вийде завтра, 27 грудня, ввечері · зі сцен цього тижня</span></span></div>
         <div class="li" aria-disabled="true"><span class="thumb" style="background: #E9ECF1; color: #4A5468"><span class="ic i-lock"></span></span><span class="stack grow"><span class="t" style="font-size: 16px">Фінал сезону</span><span class="xs">Відкриється 3 січня · підсумок чотирьох тижнів</span></span></div>
-      </div>
+      </div></sc-if>
     </section>
   </div>
   <dc-import name="TabBar" active="serial" hint-size="390px,84px"></dc-import>
@@ -89,7 +96,7 @@ class Component extends DCLogic {
   ctx() { try { return JSON.parse(sessionStorage.getItem('lh.ctx') || '{}'); } catch (e) { return {}; } }
   setCtx(o) { try { sessionStorage.setItem('lh.ctx', JSON.stringify(Object.assign(this.ctx(), o))); } catch (e) {} }
   mark(id, t) { const c = this.ctx().counted || {}; c[id] = t || ''; this.setCtx({ counted: c }); }
-  tasks() { return {
+  tasks() { const B = {
     shower: { title: 'Душ', low: 'душ', when: 'Після пробудження, з 10:00', mins: 10, icon: 'i-shower', remind: 'о 10:00', last: 'учора, 10:30',
       steps: ['Взяти рушник і чисту білизну', 'Увімкнути теплу воду', 'Помитися, голову можна не мити', 'Вдягнути чисте'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вмивається морською водою і сміється від холоду.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
     socks: { title: 'Чисті шкарпетки', low: 'чисті шкарпетки', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-sock', remind: 'о 10:00', last: 'учора, 10:40',
@@ -109,30 +116,33 @@ class Component extends DCLogic {
     laundry: { title: 'Розвісити прання', low: 'розвісити прання', when: 'Увечері, з 19:00', mins: 5, icon: 'i-washing-machine', remind: 'о 19:00', last: 'у середу',
       steps: ['Дістати прання з машинки', 'Струсити кожну річ', 'Розвісити, спершу великі речі'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вішає прання на вітрі.', mo: 'evening', days: [0, 0, 1, 0, 0, 1, 0] },
     teeth: { title: 'Почистити зуби', low: 'почистити зуби', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-tooth', remind: 'о 10:00', last: 'учора, 10:15', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка. Бриз позіхає так широко, що видно всі зуби.' },
     bed: { title: 'Застелити ліжко', low: 'застелити ліжко', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-bed', remind: 'о 10:00', last: 'позавчора', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка. Ліна розправляє ковдру, а Бриз одразу на неї стрибає.' },
     trash: { title: 'Винести сміття', low: 'винести сміття', when: 'Увечері, з 19:00', mins: 2, icon: 'i-trash', remind: 'о 19:00', last: 'у четвер', mo: 'evening', days: [1, 0, 0, 1, 0, 1, 0],
-      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка. Ліна несе відро до причалу, чайки проводжають її поглядом.' },
     tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка.' }
-  }; }
+      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка. Ліна змітає пісок з порога, поки закипає чайник.' }
+  }; const c = this.ctx(); Object.assign(B, c.added || {}); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
   task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
   mode() { return this.ctx().day || 'звичайний'; }
-  dayIds(m) { const c = this.ctx(); const T = this.tasks(); if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); return ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } return ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry']; }
-  dayDone(m) { const base = (m === 'перший день' || m === 'легкий день') ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  dayIds(m) { const c = this.ctx(); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
+    let ids; if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
+    return ids.concat(add.filter((k) => !ids.includes(k))).filter((k) => !ar[k]); }
+  goalOf(m) { m = m || this.mode(); return m === 'легкий день' ? 1 : m === 'перший день' ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
+  dayDone(m) { const base = m === 'перший день' ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
   day(m, extra) {
     m = m || this.mode(); const c = this.ctx();
     const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
     const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
-    const goal = m === 'легкий день' ? 1 : 3, pause = m === 'пауза', counted = !pause && n >= goal;
+    const goal = this.goalOf(m), pause = m === 'пауза', counted = !pause && n >= goal;
     const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
     const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
     return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
-      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня' };
+      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня', pauseNext: m !== 'пауза' && !!c.pauseNext };
   }
   fireText(k, m) {
-    m = m || this.mode(); const goal = m === 'легкий день' ? 1 : 3;
+    m = m || this.mode(); const goal = this.goalOf(m);
     if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
     if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
     const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
@@ -143,16 +153,33 @@ class Component extends DCLogic {
   backHref() { const f = this.ctx().from; return f === 'now' ? 'E03a-Now.dc.html' : f === 'task' ? 'E04-Task.dc.html' : 'Main.dc.html'; }
 
   renderVals() {
-    const D = this.day(), fw = (k) => k === 1 ? 'вогника' : 'вогників';
-    const nextText = D.pause ? 'Ти на паузі, серія почекає. Вийде, коли повернешся.' : D.counted ? 'Сцену суботи додано. Серія вийде в неділю ввечері.' : 'Сьогодні до сцени бракує ' + D.left + ' ' + fw(D.left) + '. Серія вийде в неділю в будь-якому разі, коротша чи довша.';
-    const lines = [
-      { d: 'Пн', t: 'Під яблуками в кошику Ліна знайшла стару карту рифу.' },
-      { d: 'Вт', t: 'Бриз гавкав на чайок, а ті вкрали в нього сухарик.' },
-      { d: 'Ср', t: 'На карті є позначка біля скелі Чайок.' },
-      { d: 'Чт', t: 'Ліна полагодила старий бінокль.' },
-      { d: 'Пт', t: 'Уночі з боку скелі щось блимнуло.' }
-    ].concat(D.counted ? [{ d: 'Сб', t: 'Ліна відповіла трьома спалахами.' }] : []);
-    return { toWorlds: () => this.setRet('worlds', 'E11-Serial.dc.html'),  ep1: () => this.setCtx({ ep: '1' }), ep2: () => this.setCtx({ ep: '2' }), lines, sat: D.counted ? 'on' : 'today', slotsAria: 'Готові ' + (D.counted ? 6 : 5) + ' сцен з 7' + (D.counted ? ': понеділок–субота. Неділя ще попереду' : ': понеділок–пʼятниця. Сьогодні та неділя ще попереду'), nextText };
+    const D = this.day(), first = D.m === 'перший день';
+    const fw = (k) => k === 1 ? 'вогника' : 'вогників', sw = (k) => k === 1 ? 'сцена' : [2, 3, 4].includes(k) ? 'сцени' : 'сцен';
+    const friOn = !D.missed || D.patched;
+    let slots, lines, nextTitle, nextText;
+    if (first) {
+      const L = ['Сб', 'Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      slots = L.map((b, i) => ({ b, c: i === 0 ? (D.counted ? 'on' : 'today') : '' }));
+      lines = D.counted ? [{ d: 'Сб', t: 'Нова вартова вперше піднялась на маяк і запалила світло.' }] : [];
+      nextTitle = 'Перша серія · 3 січня';
+      nextText = D.counted ? 'Перша сцена вже є. Сцени збираються з 26 грудня до 2 січня.' : 'Сцени для першої серії збираються з 26 грудня до 2 січня. Сьогодні до першої бракує ' + D.left + ' ' + fw(D.left) + '.';
+    } else {
+      const sat = D.pause ? 'pause' : D.counted ? 'on' : 'today';
+      slots = [['Пн', 'on'], ['Вт', 'on'], ['Ср', 'on'], ['Чт', 'on'], ['Пт', friOn ? 'on' : 'no'], ['Сб', sat], ['Нд', '']].map(([b, c]) => ({ b, c }));
+      lines = [
+        { d: 'Пн', t: 'Під яблуками в кошику Ліна знайшла стару карту рифу.' },
+        { d: 'Вт', t: 'Бриз гавкав на чайок, а ті вкрали в нього сухарик.' },
+        { d: 'Ср', t: 'На карті є позначка біля скелі Чайок.' },
+        { d: 'Чт', t: 'Ліна полагодила старий бінокль.' }
+      ].concat(friOn ? [{ d: 'Пт', t: 'Уночі з боку скелі щось блимнуло.' }] : []).concat(D.counted ? [{ d: 'Сб', t: 'Ліна відповіла трьома спалахами.' }] : []);
+      nextTitle = 'Серія 3 · у неділю ввечері';
+      nextText = D.pause ? 'Ти на паузі, серія почекає. Вийде, коли повернешся.' : (!friOn ? 'Сцени п’ятниці поки немає: цей день можна залатати до 4:00 ночі на неділю. ' : '') + (D.counted ? 'Сцену суботи додано. Серія вийде в неділю ввечері.' : 'Сьогодні до сцени бракує ' + D.left + ' ' + fw(D.left) + '. Серія вийде в неділю в будь-якому разі, коротша чи довша.');
+    }
+    const ready = slots.filter((x) => x.c === 'on').length;
+    return { toWorlds: () => this.setRet('worlds', 'E11-Serial.dc.html'), ep1: () => this.setCtx({ ep: '1' }), ep2: () => this.setCtx({ ep: '2' }),
+      first, notFirst: !first, week: first ? 'Сезон 1 · тиждень 1' : 'Сезон 1 · тиждень 3', nextTitle, nextText, slots, cols: slots.length,
+      lines, hasLines: lines.length > 0, noLines: lines.length === 0,
+      slotsAria: 'Готово ' + ready + ' ' + sw(ready) + ' з ' + slots.length + (D.missed && !D.patched && !first ? '. П’ятниця без сцени, її можна залатати' : '') };
   }
 }
 </script>

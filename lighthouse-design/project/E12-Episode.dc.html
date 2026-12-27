@@ -48,7 +48,7 @@
 </style>
 </helmet>
 <div class="scr dark" style="background: #0B1222">
-  <div class="stack" style="padding: 12px 16px 0; gap: 10px; position: relative; z-index: 2">
+  <div class="stack" style="padding: 12px 16px 0; gap: 10px; position: relative; z-index: 4">
     <div class="bars" aria-hidden="true"><sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><i class="{{b.c}}"></i></sc-for></div>
     <div class="row" style="justify-content: space-between">
       <span class="stack"><span style="font: 600 15px/20px Onest">{{name}}</span><span class="xs">{{counter}}</span></span>
@@ -90,7 +90,7 @@ class Component extends DCLogic {
   ctx() { try { return JSON.parse(sessionStorage.getItem('lh.ctx') || '{}'); } catch (e) { return {}; } }
   setCtx(o) { try { sessionStorage.setItem('lh.ctx', JSON.stringify(Object.assign(this.ctx(), o))); } catch (e) {} }
   mark(id, t) { const c = this.ctx().counted || {}; c[id] = t || ''; this.setCtx({ counted: c }); }
-  tasks() { return {
+  tasks() { const B = {
     shower: { title: 'Душ', low: 'душ', when: 'Після пробудження, з 10:00', mins: 10, icon: 'i-shower', remind: 'о 10:00', last: 'учора, 10:30',
       steps: ['Взяти рушник і чисту білизну', 'Увімкнути теплу воду', 'Помитися, голову можна не мити', 'Вдягнути чисте'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вмивається морською водою і сміється від холоду.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
     socks: { title: 'Чисті шкарпетки', low: 'чисті шкарпетки', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-sock', remind: 'о 10:00', last: 'учора, 10:40',
@@ -110,30 +110,33 @@ class Component extends DCLogic {
     laundry: { title: 'Розвісити прання', low: 'розвісити прання', when: 'Увечері, з 19:00', mins: 5, icon: 'i-washing-machine', remind: 'о 19:00', last: 'у середу',
       steps: ['Дістати прання з машинки', 'Струсити кожну річ', 'Розвісити, спершу великі речі'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вішає прання на вітрі.', mo: 'evening', days: [0, 0, 1, 0, 0, 1, 0] },
     teeth: { title: 'Почистити зуби', low: 'почистити зуби', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-tooth', remind: 'о 10:00', last: 'учора, 10:15', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка. Бриз позіхає так широко, що видно всі зуби.' },
     bed: { title: 'Застелити ліжко', low: 'застелити ліжко', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-bed', remind: 'о 10:00', last: 'позавчора', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка. Ліна розправляє ковдру, а Бриз одразу на неї стрибає.' },
     trash: { title: 'Винести сміття', low: 'винести сміття', when: 'Увечері, з 19:00', mins: 2, icon: 'i-trash', remind: 'о 19:00', last: 'у четвер', mo: 'evening', days: [1, 0, 0, 1, 0, 1, 0],
-      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка. Ліна несе відро до причалу, чайки проводжають її поглядом.' },
     tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка.' }
-  }; }
+      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка. Ліна змітає пісок з порога, поки закипає чайник.' }
+  }; const c = this.ctx(); Object.assign(B, c.added || {}); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
   task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
   mode() { return this.ctx().day || 'звичайний'; }
-  dayIds(m) { const c = this.ctx(); const T = this.tasks(); if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); return ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } return ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry']; }
-  dayDone(m) { const base = (m === 'перший день' || m === 'легкий день') ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  dayIds(m) { const c = this.ctx(); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
+    let ids; if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
+    return ids.concat(add.filter((k) => !ids.includes(k))).filter((k) => !ar[k]); }
+  goalOf(m) { m = m || this.mode(); return m === 'легкий день' ? 1 : m === 'перший день' ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
+  dayDone(m) { const base = m === 'перший день' ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
   day(m, extra) {
     m = m || this.mode(); const c = this.ctx();
     const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
     const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
-    const goal = m === 'легкий день' ? 1 : 3, pause = m === 'пауза', counted = !pause && n >= goal;
+    const goal = this.goalOf(m), pause = m === 'пауза', counted = !pause && n >= goal;
     const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
     const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
     return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
-      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня' };
+      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня', pauseNext: m !== 'пауза' && !!c.pauseNext };
   }
   fireText(k, m) {
-    m = m || this.mode(); const goal = m === 'легкий день' ? 1 : 3;
+    m = m || this.mode(); const goal = this.goalOf(m);
     if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
     if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
     const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
@@ -156,8 +159,8 @@ class Component extends DCLogic {
         A: ['Ніч. Маяк світить на море, Ліна стоїть біля хатинки, на рифі блимає вогник', 'Ліна на драбині відтирає велику сяйну лінзу, пес Бриз чекає внизу', 'Ліна на причалі піднімає ліхтар, з човна в морі відповідають три спалахи', 'Світанок. На березі кошик яблук із запискою, Бриз нюхає кошик'],
         over: 'Кінець серії 2', head: 'Далі: скеля Чайок', text: 'Серія 3 вийде в неділю ввечері. У ній буде сцена з кожного зарахованого дня цього тижня.', key: 'До серіалу', href: 'E11-Serial.dc.html', close: 'E11-Serial.dc.html' },
       final: { name: 'Фінал сезону · Світло для всіх', src: ['fin-1', 'fin-2', 'ep2-4', 'fin-4'],
-        C: ['Чотири тижні світла. Тепер на маяку світиться кожне вікно, а вздовж стежки горять ліхтарики.', 'Удалині відповів ще один маяк. Його теж хтось запалив, бо побачив світло Ліни.', 'Зранку на березі знову чекав кошик яблук. У записці: «Сьогодні свято. Ми припливемо»', 'Свято на березі тривало до світанку. Бриз отримав найбільший шматок пирога.'],
-        A: ['Ніч. Маяк світить у два боки, у хатинці горить вікно, гірлянда вогників уздовж стежки', 'Ліна з ліхтарем на скелі, удалині на сусідньому острові світить зелено-білий маяк', 'Світанок. Ліна біля кошика яблук із запискою, Бриз нюхає кошик', 'Світанок над морем. Ліна, човняр і його дочка біля столу з пирогом, над ними прапорці, Бриз біля столу'],
+        C: ['Чотири тижні світла. Тепер на маяку світиться кожне вікно, а вздовж стежки горять ліхтарики.', 'Удалині відповів ще один маяк. Його теж хтось запалив, бо побачив світло Ліни.', 'Зранку на березі знову чекав кошик яблук. У записці: «Сьогодні свято. Ми припливемо».', 'Свято на березі тривало до світанку. Бриз отримав найбільший шматок пирога.'],
+        A: ['Ніч. Маяк світить у два боки, у хатинці горить вікно, гірлянда вогників уздовж стежки', 'Ліна з ліхтарем на скелі, удалині на сусідньому острові світить зелено-білий маяк', 'Світанок. На березі кошик яблук із запискою, Бриз нюхає кошик', 'Світанок над морем. Ліна, човняр і його дочка біля столу з пирогом, над ними прапорці, Бриз біля столу'],
         over: 'Кінець сезону', head: 'Цей сезон уже твій', text: 'Серії лишаються в серіалі назавжди. Наступний сезон почнеться 4 січня, з нового світу.', key: 'Обрати новий світ', href: 'E14-Worlds.dc.html', close: 'E13-Finale.dc.html' }
     };
     const X = E[ep] || E['2'];

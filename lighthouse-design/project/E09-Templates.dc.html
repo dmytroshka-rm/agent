@@ -27,12 +27,13 @@
     <span style="width: 48px"></span>
   </div>
   <div class="stack pad" style="gap: 12px; padding-top: 4px">
-    <label class="search"><span class="ic i-magnifying-glass" style="color: #4A5468"></span><input placeholder="Знайти: прання, пошта, вода" aria-label="Пошук шаблону"></label>
+    <label class="search"><span class="ic i-magnifying-glass" style="color: #4A5468"></span><input placeholder="Знайти: прання, пошта, вода" aria-label="Пошук шаблону" value="{{q}}" onInput="{{search}}"></label>
     <div class="seg" role="tablist">
       <sc-for list="{{cats}}" as="c" hint-placeholder-count="4"><button role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
     </div>
   </div>
   <div class="body pad" style="padding-top: 6px">
+    <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><p class="s" style="padding: 16px 0; color: #4A5468">Такого шаблону немає. Можна додати свою справу.</p></sc-if>
     <div class="list">
       <sc-for list="{{items}}" as="t" hint-placeholder-count="6">
         <div class="li">
@@ -43,6 +44,7 @@
       </sc-for>
     </div>
   </div>
+  <sc-if value="{{status}}" hint-placeholder-val="{{false}}"><p class="s pad" role="status" style="margin: 8px 0 0; color: #131B2E">{{status}}</p></sc-if>
   <div class="row pad" style="gap: 10px; padding-top: 10px; padding-bottom: 24px">
     <a href="E08-Editor.dc.html" onClick="{{own}}" class="ghost" style="flex: 1; color: #2F4FB5"><span class="ic sm i-pencil-simple"></span>Своя справа</a>
     <a href="Main.dc.html" class="key" style="flex: 1; min-height: 52px; font-size: 16px">Готово</a>
@@ -54,7 +56,7 @@ class Component extends DCLogic {
   ctx() { try { return JSON.parse(sessionStorage.getItem('lh.ctx') || '{}'); } catch (e) { return {}; } }
   setCtx(o) { try { sessionStorage.setItem('lh.ctx', JSON.stringify(Object.assign(this.ctx(), o))); } catch (e) {} }
   mark(id, t) { const c = this.ctx().counted || {}; c[id] = t || ''; this.setCtx({ counted: c }); }
-  tasks() { return {
+  tasks() { const B = {
     shower: { title: 'Душ', low: 'душ', when: 'Після пробудження, з 10:00', mins: 10, icon: 'i-shower', remind: 'о 10:00', last: 'учора, 10:30',
       steps: ['Взяти рушник і чисту білизну', 'Увімкнути теплу воду', 'Помитися, голову можна не мити', 'Вдягнути чисте'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вмивається морською водою і сміється від холоду.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
     socks: { title: 'Чисті шкарпетки', low: 'чисті шкарпетки', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-sock', remind: 'о 10:00', last: 'учора, 10:40',
@@ -74,30 +76,33 @@ class Component extends DCLogic {
     laundry: { title: 'Розвісити прання', low: 'розвісити прання', when: 'Увечері, з 19:00', mins: 5, icon: 'i-washing-machine', remind: 'о 19:00', last: 'у середу',
       steps: ['Дістати прання з машинки', 'Струсити кожну річ', 'Розвісити, спершу великі речі'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вішає прання на вітрі.', mo: 'evening', days: [0, 0, 1, 0, 0, 1, 0] },
     teeth: { title: 'Почистити зуби', low: 'почистити зуби', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-tooth', remind: 'о 10:00', last: 'учора, 10:15', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка. Бриз позіхає так широко, що видно всі зуби.' },
     bed: { title: 'Застелити ліжко', low: 'застелити ліжко', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-bed', remind: 'о 10:00', last: 'позавчора', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка. Ліна розправляє ковдру, а Бриз одразу на неї стрибає.' },
     trash: { title: 'Винести сміття', low: 'винести сміття', when: 'Увечері, з 19:00', mins: 2, icon: 'i-trash', remind: 'о 19:00', last: 'у четвер', mo: 'evening', days: [1, 0, 0, 1, 0, 1, 0],
-      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка.' },
+      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка. Ліна несе відро до причалу, чайки проводжають її поглядом.' },
     tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
-      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка.' }
-  }; }
+      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка. Ліна змітає пісок з порога, поки закипає чайник.' }
+  }; const c = this.ctx(); Object.assign(B, c.added || {}); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
   task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
   mode() { return this.ctx().day || 'звичайний'; }
-  dayIds(m) { const c = this.ctx(); const T = this.tasks(); if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); return ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } return ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry']; }
-  dayDone(m) { const base = (m === 'перший день' || m === 'легкий день') ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  dayIds(m) { const c = this.ctx(); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
+    let ids; if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
+    return ids.concat(add.filter((k) => !ids.includes(k))).filter((k) => !ar[k]); }
+  goalOf(m) { m = m || this.mode(); return m === 'легкий день' ? 1 : m === 'перший день' ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
+  dayDone(m) { const base = m === 'перший день' ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
   day(m, extra) {
     m = m || this.mode(); const c = this.ctx();
     const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
     const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
-    const goal = m === 'легкий день' ? 1 : 3, pause = m === 'пауза', counted = !pause && n >= goal;
+    const goal = this.goalOf(m), pause = m === 'пауза', counted = !pause && n >= goal;
     const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
     const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
     return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
-      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня' };
+      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня', pauseNext: m !== 'пауза' && !!c.pauseNext };
   }
   fireText(k, m) {
-    m = m || this.mode(); const goal = m === 'легкий день' ? 1 : 3;
+    m = m || this.mode(); const goal = this.goalOf(m);
     if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
     if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
     const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
@@ -107,21 +112,39 @@ class Component extends DCLogic {
   setRet(k, v) { const r = this.ctx().ret || {}; r[k] = v; this.setCtx({ ret: r }); }
   backHref() { const f = this.ctx().from; return f === 'now' ? 'E03a-Now.dc.html' : f === 'task' ? 'E04-Task.dc.html' : 'Main.dc.html'; }
 
-  constructor(p) { super(p); this.state = { cat: 'home', added: {} }; }
+  constructor(p) { super(p); this.state = { cat: 'home', q: '', n: 0 }; }
   renderVals() {
-    const all = {
-      home: [['dishes', 'Помити посуд', 'Увечері · 15 хв', 'i-cooking-pot'], ['trash', 'Винести сміття', 'Увечері · 3 хв', 'i-trash'], ['wash', 'Запустити прання', 'Субота · 5 хв', 'i-washing-machine'], ['hang', 'Розвісити прання', 'Після прання · 5 хв', 'i-washing-machine'], ['bed', 'Застелити ліжко', 'Після пробудження · 2 хв', 'i-bed'], ['tidy', 'Прибрати 5 хвилин', 'Будь-коли · 5 хв', 'i-broom'], ['plants', 'Полити рослини', 'Неділя · 5 хв', 'i-plant']],
-      body: [['shower', 'Душ', 'Після пробудження · 10 хв', 'i-shower'], ['teeth', 'Почистити зуби', 'Ранок і вечір · 3 хв', 'i-tooth'], ['clothes', 'Вдягнути чисте', 'Після пробудження · 2 хв', 'i-t-shirt'], ['walk', 'Вийти на вулицю', 'Будь-коли · 10 хв', 'i-person-simple-walk'], ['gym', 'Потренуватися', 'Пн, Ср, Пт · 1 год', 'i-barbell']],
-      food: [['eat', 'Поїсти', 'Обід · 20 хв', 'i-bowl-food'], ['breakfast', 'Поснідати', 'Після пробудження · 15 хв', 'i-coffee'], ['water', 'Склянка води', 'Обід · 1 хв', 'i-drop'], ['cook', 'Приготувати на завтра', 'Увечері · 30 хв', 'i-cooking-pot']],
-      other: [['mail', 'Розібрати пошту', 'Пʼятниця · 10 хв', 'i-envelope'], ['bag', 'Зібрати сумку на завтра', 'Увечері · 5 хв', 'i-tote-simple']]
+    const T = this.tasks(), c = this.ctx(), added = c.added || {}, s = this.state, have0 = this.day().ids;
+    const A = [1, 1, 1, 1, 1, 1, 1], only = (...i) => [0, 1, 2, 3, 4, 5, 6].map((k) => (i.includes(k) ? 1 : 0));
+    const NEW = {
+      wash: ['Запустити прання', 'evening', 5, 'i-washing-machine', only(5)], plants: ['Полити рослини', 'any', 5, 'i-plant', only(6)],
+      clothes: ['Вдягнути чисте', 'morning', 2, 'i-t-shirt', A], walk: ['Вийти на вулицю', 'any', 10, 'i-person-simple-walk', A], gym: ['Потренуватися', 'work', 60, 'i-barbell', only(0, 2, 4)],
+      breakfast: ['Поснідати', 'morning', 15, 'i-coffee', A], cook: ['Приготувати на завтра', 'evening', 30, 'i-cooking-pot', A],
+      mail: ['Розібрати пошту', 'any', 10, 'i-envelope', only(4)], bag: ['Зібрати сумку на завтра', 'evening', 5, 'i-tote-simple', A]
     };
-    const s = this.state, have0 = this.day().ids;
-    const cats = [['home', 'Дім'], ['body', 'Тіло'], ['food', 'Їжа'], ['other', 'Інше']].map(([id, label]) => ({ label, on: s.cat === id, pick: () => this.setState({ cat: id }) }));
-    const items = all[s.cat].map(([id, title, meta, icon]) => {
-      const have = have0.includes(id === 'hang' ? 'laundry' : id), on = have || !!s.added[id];
-      return { title, meta: have ? 'Уже у твоєму списку' : meta, icon, on, cls: on ? 'on' : '', ic: on ? 'i-check' : 'i-plus', aria: (have ? 'Уже в списку: ' : on ? 'Додано: ' : 'Додати: ') + title, toggle: () => { if (!have) this.setState({ added: { ...s.added, [id]: !on } }); } };
+    const CAT = { home: ['dishes', 'trash', 'wash', 'laundry', 'bed', 'tidy', 'plants'], body: ['shower', 'teeth', 'clothes', 'walk', 'gym'], food: ['eat', 'breakfast', 'water', 'cook'], other: ['mail', 'bag'] };
+    const MOL = { morning: 'Після пробудження', lunch: 'Обід', work: 'Після роботи', evening: 'Увечері', any: 'Будь-коли' };
+    const WH = { morning: 'Після пробудження, з 10:00', lunch: 'Обід, з 13:30', work: 'Після роботи, з 18:00', evening: 'Увечері, з 19:00', any: 'Будь-коли' };
+    const DN = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+    const info = (id) => { if (T[id] && !NEW[id]) return { title: T[id].title, mo: T[id].mo, mins: T[id].mins, icon: T[id].icon, days: T[id].days || A };
+      const x = NEW[id]; return { title: x[0], mo: x[1], mins: x[2], icon: x[3], days: x[4] }; };
+    const meta = (t) => { const d = t.days.every(Boolean) ? MOL[t.mo] : t.days.map((v, i) => (v ? DN[i] : '')).filter(Boolean).join(', '); return d + ' · ' + (t.mins >= 60 ? t.mins / 60 + ' год' : t.mins + ' хв'); };
+    const q = s.q.trim().toLowerCase();
+    const ids = q ? [].concat(...Object.values(CAT)).filter((id) => info(id).title.toLowerCase().includes(q)) : CAT[s.cat];
+    const cats = [['home', 'Дім'], ['body', 'Тіло'], ['food', 'Їжа'], ['other', 'Інше']].map(([id, label]) => ({ label, on: !q && s.cat === id, pick: () => this.setState({ cat: id, q: '' }) }));
+    const items = ids.map((id) => {
+      const t = info(id), mine = !!added[id], have = !mine && have0.includes(id), on = have || mine;
+      return { title: t.title, meta: have ? 'Уже у твоєму списку' : mine ? 'Додано · ' + meta(t) : meta(t), icon: t.icon, on, cls: on ? 'on' : '', ic: on ? 'i-check' : 'i-plus',
+        aria: (have ? 'Уже в списку: ' : mine ? 'Прибрати: ' : 'Додати: ') + t.title,
+        toggle: () => { if (have) return; const a = { ...(this.ctx().added || {}) };
+          if (mine) delete a[id]; else a[id] = { title: t.title, low: t.title.charAt(0).toLowerCase() + t.title.slice(1), when: WH[t.mo], mins: t.mins, icon: t.icon, remind: 'з моментом дня', last: 'ще не було', steps: [], mo: t.mo, days: t.days, story: 'Цей вогник запалить одне з вікон маяка. Ліна вписує нову справу в журнал маяка.' };
+          this.setCtx({ added: a }); this.setState({ n: s.n + (mine ? -1 : 1) }); } };
     });
-    return { cats, items, own: () => this.setCtx({ editor: 'new' }), back: this.ret('templates', 'Main.dc.html') };
+    const n = Object.keys(added).length, today = Object.keys(added).filter((id) => (added[id].days || A)[5]).length;
+    const f = (k, a, b, x) => k % 10 === 1 && k % 100 !== 11 ? a : ([2, 3, 4].includes(k % 10) && ![12, 13, 14].includes(k % 100) ? b : x);
+    return { cats, items, empty: !items.length, notEmpty: !!items.length, q: s.q, search: (e) => this.setState({ q: e.target.value }),
+      status: n ? 'Додано ' + n + ' ' + f(n, 'справу', 'справи', 'справ') + (today === n ? (n === 1 ? '. Вона вже на «Сьогодні»' : '. Вони вже на «Сьогодні»') : today ? '. ' + today + ' вже на «Сьогодні», решта у свій день' : (n === 1 ? '. З’явиться у свій день' : '. З’являться у свій день')) : '',
+      own: () => this.setCtx({ editor: 'new' }), back: this.ret('templates', 'Main.dc.html') };
   }
 }
 </script>
