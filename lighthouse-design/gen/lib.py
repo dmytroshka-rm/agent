@@ -29,29 +29,37 @@ LIB = r'''
       steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка. Ліна несе відро до причалу, чайки проводжають її поглядом.' },
     tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
       steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка. Ліна змітає пісок з порога, поки закипає чайник.' }
-  }; const c = this.ctx(); Object.assign(B, c.added || {}); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
+  }; const c = this.ctx(); const ad = c.added || {}; Object.keys(ad).forEach((k) => { B[k] = B[k] ? { ...B[k], days: ad[k].days || B[k].days, mo: ad[k].mo || B[k].mo } : ad[k]; }); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
   task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
-  mode() { return this.ctx().day || 'звичайний'; }
-  dayIds(m) { const c = this.ctx(); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
-    let ids; if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
+  st(m) { const c = this.ctx(); let first = !!c.first || c.day === 'перший день', yd = c.yday || (c.day === 'вчора пропущено' ? 'missed' : c.day === 'латаю вчора' ? 'patching' : null), dm = c.day === 'легкий день' || c.day === 'пауза' ? c.day : 'звичайний';
+    if (m === 'перший день') first = true; else if (m === 'вчора пропущено') yd = 'missed'; else if (m === 'латаю вчора') yd = 'patching'; else if (m === 'легкий день' || m === 'пауза') dm = m;
+    if (first) yd = null; return { first, yd, dm }; }
+  mode(m) { const s = this.st(m); return s.dm !== 'звичайний' ? s.dm : s.first ? 'перший день' : s.yd === 'patching' ? 'латаю вчора' : s.yd === 'missed' ? 'вчора пропущено' : 'звичайний'; }
+  sub(force) { const c = this.ctx(); if (force === 'trial') return { k: 'trial', plan: c.trialPlan || 'year', end: '10 січня', pay: '11 січня', remind: '9 січня' }; if (force === 'expired') return { k: 'expired' }; if (c.plan) return { k: 'paid', plan: c.plan, next: c.plan === 'month' ? '26 січня' : '26 грудня 2027' };
+    if (c.sub === 'expired') return { k: 'expired' }; if (c.sub === 'trial') return { k: 'trial', plan: c.trialPlan || 'year', end: '10 січня', pay: '11 січня', remind: '9 січня' };
+    if (this.st().first || c.serialReset) return { k: 'intro', plan: c.trialPlan || 'year', start: '3 січня', end: '10 січня', pay: '11 січня', remind: '9 січня' };
+    return { k: 'paid', plan: 'year', next: '21 грудня 2027', implicit: true }; }
+  scenes(D) { D = D || this.day(); if (D.first) return { ready: D.counted ? 1 : 0, total: 8 }; const fri = !D.missed || D.patched; return { ready: 4 + (fri ? 1 : 0) + (D.counted ? 1 : 0) + (D.pause ? 0 : 0), total: 7 }; }
+  dayIds(m) { const c = this.ctx(), S = this.st(m); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
+    let ids; if (S.first) { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
     return ids.concat(add.filter((k) => !ids.includes(k))).filter((k) => !ar[k]); }
-  goalOf(m) { m = m || this.mode(); return m === 'легкий день' ? 1 : m === 'перший день' ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
-  dayDone(m) { const base = m === 'перший день' ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  goalOf(m) { const S = this.st(m); return S.dm === 'легкий день' ? 1 : S.first ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
+  dayDone(m) { const base = this.st(m).first ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
   day(m, extra) {
-    m = m || this.mode(); const c = this.ctx();
+    const S = this.st(m); m = this.mode(m); const c = this.ctx();
     const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
     const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
-    const goal = this.goalOf(m), pause = m === 'пауза', counted = !pause && n >= goal;
-    const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
-    const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
-    return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
-      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня', pauseNext: m !== 'пауза' && !!c.pauseNext };
+    const goal = this.goalOf(m), pause = S.dm === 'пауза', first = S.first, counted = !pause && n >= goal;
+    const missed = !!S.yd, patching = S.yd === 'patching', patched = patching && S.dm === 'звичайний' && n >= 4;
+    const streak = first ? (counted ? 1 : 0) : pause ? (missed ? 11 : 12) : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
+    return { m, dm: S.dm, first, light: c.lightTask || 'eat', isLight: S.dm === 'легкий день', done, ids, n, goal, pause, counted, missed, patching, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
+      pauseEnd: c.pauseEnd || '28 грудня', pauseNext: S.dm !== 'пауза' && !!c.pauseNext };
   }
   fireText(k, m) {
-    m = m || this.mode(); const goal = this.goalOf(m);
-    if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
-    if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
-    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
+    const S = this.st(m), goal = this.goalOf(m);
+    if (S.dm === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
+    if (S.yd === 'patching' && S.dm === 'звичайний') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
+    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (S.dm === 'легкий день' ? 'Легкий день зараховано' : S.first ? 'Маяк засвітився. Перший день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
   }
   park(id, v) { const p = this.ctx().parked || {}; if (v) p[id] = v; else delete p[id]; this.setCtx({ parked: p }); }
   ret(k, d) { return (this.ctx().ret || {})[k] || d; }

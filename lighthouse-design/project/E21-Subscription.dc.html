@@ -34,7 +34,7 @@
       <div class="li"><span class="grow">Оплата через</span><b>App Store</b></div>
     </div>
     <section class="pad" style="padding-top: 18px; padding-bottom: 16px">
-      <h2 class="d3">Якщо скасувати</h2>
+      <h2 class="d3">{{ifTitle}}</h2>
       <ul class="stack" style="list-style: none; margin: 12px 0 0; padding: 0; gap: 12px">
         <li class="row" style="gap: 12px; align-items: flex-start"><span class="ic i-check-circle" style="color: #4A5468"></span><span class="s" style="color: #131B2E">Справи, дні поспіль і календар залишаться</span></li>
         <li class="row" style="gap: 12px; align-items: flex-start"><span class="ic i-film-strip" style="color: #4A5468"></span><span class="s" style="color: #131B2E">Серії, що вже вийшли, — твої назавжди</span></li>
@@ -45,8 +45,9 @@
   </div>
   <div class="stack pad" style="gap: 4px; padding-top: 10px; padding-bottom: 24px">
     <sc-if value="{{note}}" hint-placeholder-val="{{false}}"><p class="s" role="status" style="text-align: center; color: #131B2E">{{note}}</p></sc-if>
-    <button class="key light" onClick="{{manage}}">Керувати в App Store</button>
-    <button class="ghost" onClick="{{switchPlan}}">{{switchL}}</button>
+    <sc-if value="{{expired}}" hint-placeholder-val="{{false}}"><a href="E19-Paywall.dc.html" onClick="{{toPay}}" class="key">Оформити Premium</a></sc-if>
+    <sc-if value="{{active}}" hint-placeholder-val="{{true}}"><button class="key light" onClick="{{manage}}" style="width: 100%">Керувати в App Store</button>
+    <button class="ghost" onClick="{{switchPlan}}" style="width: 100%">{{switchL}}</button></sc-if>
   </div>
   <sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
     <div class="dim" onClick="{{close}}"></div>
@@ -54,7 +55,7 @@
       <div class="grab"></div>
       <h2 class="d3" style="margin: 0 0 8px">Підписки в App Store</h2>
       <p class="s" style="margin: 0 0 16px; color: #4A5468">Тут відкриється системний екран підписок iPhone. Скасувати чи змінити оплату можна лише там.</p>
-      <p class="xs" style="margin: 0 0 16px; border-left: 4px solid #2F4FB5; padding: 6px 10px; background: #FFFFFF">Примітка для розробки: виклик showManageSubscriptions.</p>
+      <p class="devnote" style="margin: 0 0 16px">Тут виклик showManageSubscriptions: системний екран підписок.</p>
       <button class="key light" style="width: 100%" onClick="{{close}}">Зрозуміло</button>
     </div>
   </sc-if>
@@ -92,29 +93,37 @@ class Component extends DCLogic {
       steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка. Ліна несе відро до причалу, чайки проводжають її поглядом.' },
     tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
       steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка. Ліна змітає пісок з порога, поки закипає чайник.' }
-  }; const c = this.ctx(); Object.assign(B, c.added || {}); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
+  }; const c = this.ctx(); const ad = c.added || {}; Object.keys(ad).forEach((k) => { B[k] = B[k] ? { ...B[k], days: ad[k].days || B[k].days, mo: ad[k].mo || B[k].mo } : ad[k]; }); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
   task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
-  mode() { return this.ctx().day || 'звичайний'; }
-  dayIds(m) { const c = this.ctx(); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
-    let ids; if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
+  st(m) { const c = this.ctx(); let first = !!c.first || c.day === 'перший день', yd = c.yday || (c.day === 'вчора пропущено' ? 'missed' : c.day === 'латаю вчора' ? 'patching' : null), dm = c.day === 'легкий день' || c.day === 'пауза' ? c.day : 'звичайний';
+    if (m === 'перший день') first = true; else if (m === 'вчора пропущено') yd = 'missed'; else if (m === 'латаю вчора') yd = 'patching'; else if (m === 'легкий день' || m === 'пауза') dm = m;
+    if (first) yd = null; return { first, yd, dm }; }
+  mode(m) { const s = this.st(m); return s.dm !== 'звичайний' ? s.dm : s.first ? 'перший день' : s.yd === 'patching' ? 'латаю вчора' : s.yd === 'missed' ? 'вчора пропущено' : 'звичайний'; }
+  sub(force) { const c = this.ctx(); if (force === 'trial') return { k: 'trial', plan: c.trialPlan || 'year', end: '10 січня', pay: '11 січня', remind: '9 січня' }; if (force === 'expired') return { k: 'expired' }; if (c.plan) return { k: 'paid', plan: c.plan, next: c.plan === 'month' ? '26 січня' : '26 грудня 2027' };
+    if (c.sub === 'expired') return { k: 'expired' }; if (c.sub === 'trial') return { k: 'trial', plan: c.trialPlan || 'year', end: '10 січня', pay: '11 січня', remind: '9 січня' };
+    if (this.st().first || c.serialReset) return { k: 'intro', plan: c.trialPlan || 'year', start: '3 січня', end: '10 січня', pay: '11 січня', remind: '9 січня' };
+    return { k: 'paid', plan: 'year', next: '21 грудня 2027', implicit: true }; }
+  scenes(D) { D = D || this.day(); if (D.first) return { ready: D.counted ? 1 : 0, total: 8 }; const fri = !D.missed || D.patched; return { ready: 4 + (fri ? 1 : 0) + (D.counted ? 1 : 0) + (D.pause ? 0 : 0), total: 7 }; }
+  dayIds(m) { const c = this.ctx(), S = this.st(m); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
+    let ids; if (S.first) { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
     return ids.concat(add.filter((k) => !ids.includes(k))).filter((k) => !ar[k]); }
-  goalOf(m) { m = m || this.mode(); return m === 'легкий день' ? 1 : m === 'перший день' ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
-  dayDone(m) { const base = m === 'перший день' ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  goalOf(m) { const S = this.st(m); return S.dm === 'легкий день' ? 1 : S.first ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
+  dayDone(m) { const base = this.st(m).first ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
   day(m, extra) {
-    m = m || this.mode(); const c = this.ctx();
+    const S = this.st(m); m = this.mode(m); const c = this.ctx();
     const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
     const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
-    const goal = this.goalOf(m), pause = m === 'пауза', counted = !pause && n >= goal;
-    const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
-    const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
-    return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
-      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня', pauseNext: m !== 'пауза' && !!c.pauseNext };
+    const goal = this.goalOf(m), pause = S.dm === 'пауза', first = S.first, counted = !pause && n >= goal;
+    const missed = !!S.yd, patching = S.yd === 'patching', patched = patching && S.dm === 'звичайний' && n >= 4;
+    const streak = first ? (counted ? 1 : 0) : pause ? (missed ? 11 : 12) : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
+    return { m, dm: S.dm, first, light: c.lightTask || 'eat', isLight: S.dm === 'легкий день', done, ids, n, goal, pause, counted, missed, patching, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
+      pauseEnd: c.pauseEnd || '28 грудня', pauseNext: S.dm !== 'пауза' && !!c.pauseNext };
   }
   fireText(k, m) {
-    m = m || this.mode(); const goal = this.goalOf(m);
-    if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
-    if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
-    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
+    const S = this.st(m), goal = this.goalOf(m);
+    if (S.dm === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
+    if (S.yd === 'patching' && S.dm === 'звичайний') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
+    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (S.dm === 'легкий день' ? 'Легкий день зараховано' : S.first ? 'Маяк засвітився. Перший день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
   }
   park(id, v) { const p = this.ctx().parked || {}; if (v) p[id] = v; else delete p[id]; this.setCtx({ parked: p }); }
   ret(k, d) { return (this.ctx().ret || {})[k] || d; }
@@ -123,12 +132,17 @@ class Component extends DCLogic {
 
   constructor(p) { super(p); this.state = { sheet: false, note: '', v: 0 }; }
   renderVals() {
-    const c = this.ctx(), paid = !!c.plan, month = (c.plan || c.trialPlan) === 'month';
-    const sw = () => { const nm = month ? 'year' : 'month'; this.setCtx(paid ? { plan: nm } : { trialPlan: nm }); this.setState({ v: this.state.v + 1, note: paid ? (nm === 'month' ? 'Місячний план почнеться після кінця оплаченого року.' : 'Річний план почнеться з наступної оплати.') : (nm === 'month' ? 'Після пробних днів буде 149 ₴ на місяць.' : 'Після пробних днів буде 999 ₴ на рік.') }); };
-    return { badge: paid ? 'Активна' : 'Пробні дні', planT: 'Premium · ' + (month ? 'місяць' : 'рік'),
-      planS: paid ? 'Оплачено. Наступна оплата ' + (month ? '27 січня' : '27 грудня 2027') : 'Безкоштовно по 31 грудня включно. Перша оплата 1 січня',
-      priceL: paid ? 'Ціна' : 'Потім', price: month ? '149 ₴ на місяць' : '999 ₴ на рік',
-      remL: paid ? 'Наступна оплата' : 'Нагадаю про оплату', rem: paid ? (month ? '27 січня' : '27 грудня 2027') : '30 грудня',
+    const c = this.ctx(), SB = this.sub(this.props.sub), K = SB.k, paid = K === 'paid', month = (c.plan || c.trialPlan || SB.plan) === 'month';
+    const sw = () => { const nm = month ? 'year' : 'month'; this.setCtx(c.plan ? { plan: nm } : { trialPlan: nm }); this.setState({ v: this.state.v + 1, note: paid ? (nm === 'month' ? 'Місячний план почнеться після кінця оплаченого року.' : 'Річний план почнеться з наступної оплати.') : (nm === 'month' ? 'Після пробних днів буде 149 ₴ на місяць.' : 'Після пробних днів буде 999 ₴ на рік.') }); };
+    const next = paid ? (c.plan ? (month ? '26 січня' : '26 грудня 2027') : (month ? '21 січня' : '21 грудня 2027')) : '';
+    const S = {
+      paid: ['Активна', 'Premium · ' + (month ? 'місяць' : 'рік'), 'Оплачено. Наступна оплата ' + next, 'Ціна', 'Наступна оплата', next],
+      intro: ['Пробні дні попереду', 'Premium · ' + (month ? 'місяць' : 'рік'), 'Зараз серіал безкоштовний. 7 пробних днів почнуться 3 січня, з першою серією, і триватимуть до 10 січня включно', 'Потім', 'Нагадаю про оплату', '9 січня'],
+      trial: ['Пробні дні', 'Premium · ' + (month ? 'місяць' : 'рік'), 'Безкоштовно до 10 січня включно: встигнеш побачити дві серії. Перша оплата 11 січня', 'Потім', 'Нагадаю про оплату', '9 січня'],
+      expired: ['Не активна', 'Без Premium', 'Пробні дні скінчились. Справи, нагадування й дні поспіль працюють як раніше', 'Premium', 'Сезон', 'чекає на Premium']
+    }[K];
+    return { badge: S[0], planT: S[1], planS: S[2], priceL: S[3], price: K === 'expired' ? '999 ₴ на рік або 149 ₴ на місяць' : month ? '149 ₴ на місяць' : '999 ₴ на рік', remL: S[4], rem: S[5],
+      expired: K === 'expired', active: K !== 'expired', ifTitle: K === 'expired' ? 'Що є без Premium' : 'Якщо скасувати', toPay: () => this.setRet('paywall', 'E21-Subscription.dc.html'),
       switchL: month ? 'Перейти на річний план' : 'Перейти на місячний план', switchPlan: sw, note: this.state.note,
       sheet: this.state.sheet, manage: () => this.setState({ sheet: true }), close: () => this.setState({ sheet: false }) };
   }

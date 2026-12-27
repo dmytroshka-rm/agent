@@ -34,6 +34,7 @@
         <span class="ic sm i-caret-right"></span>
       </a>
       <sc-if value="{{notifOff}}" hint-placeholder-val="{{false}}"><div class="row" role="status" style="gap: 12px; margin-top: 10px; background: #E9ECF1; border-radius: 18px; padding: 12px 14px"><span class="ic i-bell-slash" style="color: #4A5468"></span><span class="stack grow"><span class="t" style="font-size: 16px">Нагадування вимкнено</span><span class="xs">Увімкнути можна в налаштуваннях iPhone → Маяк → Сповіщення</span></span></div></sc-if>
+      <sc-if value="{{notifLater}}" hint-placeholder-val="{{false}}"><div class="row" role="status" style="gap: 12px; margin-top: 10px; background: #FFF3D1; border-radius: 18px; padding: 12px 14px"><span class="ic i-bell" style="color: #7A5300"></span><span class="stack grow"><span class="t" style="font-size: 16px">Нагадування ще не увімкнено</span><span class="xs" style="color: #5C4300">Без них я не зможу нагадати про справи</span></span><button class="key" style="min-height: 44px; padding: 0 14px; font-size: 15px; box-shadow: none" onClick="{{askNotif}}">Увімкнути</button></div></sc-if>
     </div>
     <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
       <section class="grp">
@@ -41,7 +42,7 @@
         <div class="stack">
           <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
             <sc-if value="{{r.isSw}}" hint-placeholder-val="{{false}}">
-              <div class="setrow"><span class="ic lead-ic {{r.icon}}"></span><span class="grow t" style="font-size: 16px">{{r.label}}</span><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.label}}" onClick="{{r.toggle}}"></button></div>
+              <label class="setrow tap"><span class="ic lead-ic {{r.icon}}"></span><span class="grow t" style="font-size: 16px">{{r.label}}</span><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.label}}" onClick="{{r.toggle}}"></button></label>
             </sc-if>
             <sc-if value="{{r.isBtn}}" hint-placeholder-val="{{false}}">
               <button class="setrow tap" onClick="{{r.cycle}}" aria-haspopup="dialog" aria-label="{{r.label}}: {{r.value}}"><span class="ic lead-ic {{r.icon}}"></span><span class="grow t" style="font-size: 16px">{{r.label}}</span><span class="v">{{r.value}}</span><span class="ic sm i-caret-right" style="color: #4A5468"></span></button>
@@ -80,6 +81,17 @@
       </sc-if>
     </div>
   </sc-if>
+  <sc-if value="{{asking}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; z-index: 9; background: rgba(19,27,46,.45); display: flex; align-items: center; justify-content: center; padding: 0 44px">
+      <div role="alertdialog" aria-label="Запит на сповіщення" style="background: #F2F2F7; border-radius: 16px; width: 100%; overflow: hidden; text-align: center; color: #131B2E">
+        <div style="padding: 18px 16px 14px"><p style="margin: 0; font: 600 17px/22px Onest">«Маяк» хоче надсилати вам сповіщення</p><p style="margin: 6px 0 0; font: 400 13px/18px Onest">Сповіщення можуть містити текст, звуки та значки. Їх можна налаштувати в Параметрах.</p></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #C6C6C8">
+          <button onClick="{{deny}}" style="min-height: 44px; border: 0; background: none; font: 400 17px/22px Onest; color: #0A63D6; border-right: 1px solid #C6C6C8">Не дозволяти</button>
+          <button onClick="{{allow}}" style="min-height: 44px; border: 0; background: none; font: 600 17px/22px Onest; color: #0A63D6">Дозволити</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
@@ -114,29 +126,37 @@ class Component extends DCLogic {
       steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка. Ліна несе відро до причалу, чайки проводжають її поглядом.' },
     tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
       steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка. Ліна змітає пісок з порога, поки закипає чайник.' }
-  }; const c = this.ctx(); Object.assign(B, c.added || {}); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
+  }; const c = this.ctx(); const ad = c.added || {}; Object.keys(ad).forEach((k) => { B[k] = B[k] ? { ...B[k], days: ad[k].days || B[k].days, mo: ad[k].mo || B[k].mo } : ad[k]; }); Object.keys(c.edits || {}).forEach((k) => { if (B[k]) B[k] = { ...B[k], ...c.edits[k] }; }); return B; }
   task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
-  mode() { return this.ctx().day || 'звичайний'; }
-  dayIds(m) { const c = this.ctx(); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
-    let ids; if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
+  st(m) { const c = this.ctx(); let first = !!c.first || c.day === 'перший день', yd = c.yday || (c.day === 'вчора пропущено' ? 'missed' : c.day === 'латаю вчора' ? 'patching' : null), dm = c.day === 'легкий день' || c.day === 'пауза' ? c.day : 'звичайний';
+    if (m === 'перший день') first = true; else if (m === 'вчора пропущено') yd = 'missed'; else if (m === 'латаю вчора') yd = 'patching'; else if (m === 'легкий день' || m === 'пауза') dm = m;
+    if (first) yd = null; return { first, yd, dm }; }
+  mode(m) { const s = this.st(m); return s.dm !== 'звичайний' ? s.dm : s.first ? 'перший день' : s.yd === 'patching' ? 'латаю вчора' : s.yd === 'missed' ? 'вчора пропущено' : 'звичайний'; }
+  sub(force) { const c = this.ctx(); if (force === 'trial') return { k: 'trial', plan: c.trialPlan || 'year', end: '10 січня', pay: '11 січня', remind: '9 січня' }; if (force === 'expired') return { k: 'expired' }; if (c.plan) return { k: 'paid', plan: c.plan, next: c.plan === 'month' ? '26 січня' : '26 грудня 2027' };
+    if (c.sub === 'expired') return { k: 'expired' }; if (c.sub === 'trial') return { k: 'trial', plan: c.trialPlan || 'year', end: '10 січня', pay: '11 січня', remind: '9 січня' };
+    if (this.st().first || c.serialReset) return { k: 'intro', plan: c.trialPlan || 'year', start: '3 січня', end: '10 січня', pay: '11 січня', remind: '9 січня' };
+    return { k: 'paid', plan: 'year', next: '21 грудня 2027', implicit: true }; }
+  scenes(D) { D = D || this.day(); if (D.first) return { ready: D.counted ? 1 : 0, total: 8 }; const fri = !D.missed || D.patched; return { ready: 4 + (fri ? 1 : 0) + (D.counted ? 1 : 0) + (D.pause ? 0 : 0), total: 7 }; }
+  dayIds(m) { const c = this.ctx(), S = this.st(m); const T = this.tasks(), ar = c.archived || {}; const add = Object.keys(c.added || {}).filter((k) => (T[k].days || [1, 1, 1, 1, 1, 1, 1])[5]);
+    let ids; if (S.first) { const ch = (c.chosen || []).filter((k) => T[k]); ids = ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } else ids = ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry'];
     return ids.concat(add.filter((k) => !ids.includes(k))).filter((k) => !ar[k]); }
-  goalOf(m) { m = m || this.mode(); return m === 'легкий день' ? 1 : m === 'перший день' ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
-  dayDone(m) { const base = m === 'перший день' ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  goalOf(m) { const S = this.st(m); return S.dm === 'легкий день' ? 1 : S.first ? Math.max(1, Math.min(3, this.dayIds(m).length)) : 3; }
+  dayDone(m) { const base = this.st(m).first ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
   day(m, extra) {
-    m = m || this.mode(); const c = this.ctx();
+    const S = this.st(m); m = this.mode(m); const c = this.ctx();
     const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
     const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
-    const goal = this.goalOf(m), pause = m === 'пауза', counted = !pause && n >= goal;
-    const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
-    const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
-    return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
-      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня', pauseNext: m !== 'пауза' && !!c.pauseNext };
+    const goal = this.goalOf(m), pause = S.dm === 'пауза', first = S.first, counted = !pause && n >= goal;
+    const missed = !!S.yd, patching = S.yd === 'patching', patched = patching && S.dm === 'звичайний' && n >= 4;
+    const streak = first ? (counted ? 1 : 0) : pause ? (missed ? 11 : 12) : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
+    return { m, dm: S.dm, first, light: c.lightTask || 'eat', isLight: S.dm === 'легкий день', done, ids, n, goal, pause, counted, missed, patching, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
+      pauseEnd: c.pauseEnd || '28 грудня', pauseNext: S.dm !== 'пауза' && !!c.pauseNext };
   }
   fireText(k, m) {
-    m = m || this.mode(); const goal = this.goalOf(m);
-    if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
-    if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
-    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
+    const S = this.st(m), goal = this.goalOf(m);
+    if (S.dm === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
+    if (S.yd === 'patching' && S.dm === 'звичайний') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
+    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (S.dm === 'легкий день' ? 'Легкий день зараховано' : S.first ? 'Маяк засвітився. Перший день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
   }
   park(id, v) { const p = this.ctx().parked || {}; if (v) p[id] = v; else delete p[id]; this.setCtx({ parked: p }); }
   ret(k, d) { return (this.ctx().ret || {})[k] || d; }
@@ -154,11 +174,11 @@ class Component extends DCLogic {
     const SUB = { voice: ['Підтримую і радію разом', 'Жартую, але без колючок', 'Коротко й по справі, без поблажок'], theme: ['Як налаштовано в iPhone', '', ''] };
     const T = { voice: 'Голос', theme: 'Тема', lang: 'Мова' };
     const sheetVals = { sheet: !!k, sheetTitle: k ? T[k] : '', isLang: k === 'lang', notLang: !!k && k !== 'lang',
-      sheetHint: k === 'voice' ? 'Як я пишу в нагадуваннях і підказках. Голоси Premium після 31 грудня лишаються в підписці, без неї повернеться «Дружній».' : 'Як виглядає додаток.',
+      sheetHint: k === 'voice' ? 'Як я пишу в нагадуваннях і підказках. Голоси Premium працюють, поки є підписка, без неї повернеться «Дружній».' : 'Як виглядає додаток.',
       opts: k && k !== 'lang' ? O[k].map((label, i) => ({ label, sub: SUB[k][i] || '', prem: k === 'voice' && i > 0, on: s[k] === i, pick: () => this.setState({ [k]: i }) })) : [],
       close: () => this.setState({ sheet: null }) };
-    const pl = this.ctx().plan;
-    return { notifOff: this.ctx().notif === false, premT: pl ? 'Premium · ' + (pl === 'month' ? 'місяць' : 'рік') : 'Premium · пробні дні', premS: pl ? 'Активна підписка' : 'Безкоштовно до 31 грудня включно', crisis: () => this.setRet('crisis', 'E20-Settings.dc.html'),  ...sheetVals, groups: [
+    const SB = this.sub(), pl = SB.plan;
+    return { notifOff: this.ctx().notif === false, notifLater: this.ctx().notif === 'later', asking: !!(this.state && this.state.asking), askNotif: () => this.setState({ asking: true }), allow: () => { this.setCtx({ notif: true }); this.setState({ asking: false }); }, deny: () => { this.setCtx({ notif: false }); this.setState({ asking: false }); }, premT: SB.k === 'paid' ? 'Premium · ' + (pl === 'month' ? 'місяць' : 'рік') : SB.k === 'expired' ? 'Premium не активний' : SB.k === 'intro' ? 'Premium · пробні дні попереду' : 'Premium · пробні дні', premS: SB.k === 'paid' ? 'Активна · наступна оплата ' + (this.ctx().plan ? (pl === 'month' ? '26 січня' : '26 грудня 2027') : '21 грудня 2027') : SB.k === 'expired' ? 'Справи працюють, сезон чекає' : SB.k === 'intro' ? '7 днів безкоштовно з першою серією, 3 січня' : 'Безкоштовно до 10 січня включно', crisis: () => this.setRet('crisis', 'E20-Settings.dc.html'),  ...sheetVals, groups: [
       { title: 'Як я нагадую', rows: [L('Наполегливість', { soft: 'М’яко', medium: 'Помірно', hard: 'Суворо' }[this.ctx().persist || 'medium'], 'i-bell', 'E20a-Persistence.dc.html'), L('Мій розпорядок', '', 'i-sun-horizon', 'E10-Anchors.dc.html'), L('Ніч без сповіщень', '23:00–08:00', 'i-moon-stars', 'E10-Anchors.dc.html')] },
       { title: 'Відчуття', rows: [B('voice', 'Голос', 'i-chat-circle-text'), S('sound', 'Звук', 'i-speaker-high'), S('vib', 'Вібрація', 'i-vibrate'), S('anim', 'Анімації', 'i-sparkle'), B('theme', 'Тема', 'i-moon')] },
       { title: 'Разом', rows: [L('Наш дім', 'Ти і Оля', 'i-house', 'E27-Home.dc.html')] },

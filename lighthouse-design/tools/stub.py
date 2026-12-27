@@ -1,7 +1,7 @@
 import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import glob,re,json,subprocess,os,html
 P=ROOT+'/project'
-CTXS=[{}, {'task':'eat','from':'now','ep':'1','editor':'new','acct':'welcome'}, {'task':'shower','from':'task','ep':'final','editor':'edit','acct':'profile','counted':{'eat':'13:41','water':'13:41','air':'13:41'}}, {'task':'bogus','ep':'9'}]
+CTXS=[{}, {'task':'eat','from':'now','ep':'1','editor':'new','acct':'welcome'}, {'task':'shower','from':'task','ep':'final','editor':'edit','acct':'profile','counted':{'eat':'13:41','water':'13:41','air':'13:41'}}, {'task':'bogus','ep':'9'}, {'first':True,'chosen':['socks','eat'],'notif':'later','serialReset':True}, {'yday':'patching','day':'легкий день','sub':'expired','notif':False,'pauseNext':True,'pauseEnd':'29 грудня','archived':{'dishes':True},'added':{'c1':{'title':'Полити квіти','low':'полити квіти','mins':2,'days':[1,0,1,0,1,0,0],'mo':'any','icon':'i-drop','steps':[]}}}, {'yday':'missed','day':'пауза','plan':'month','acct':'out','world':'space','companion':1,'sub':'trial','trialPlan':'month'}]
 out=[]
 for f in sorted(glob.glob(P+'/*.dc.html')):
     s=open(f).read()
