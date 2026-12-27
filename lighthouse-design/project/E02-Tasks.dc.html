@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>E-02 Онбординг · справи</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
+<style>
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:100px;padding:16px;border-radius:20px;border:2px solid #7D8699;background:#FFFFFF;cursor:pointer;text-align:left;font:600 16px/20px var(--text);color:var(--ink);box-shadow:0 4px 0 #DCE0E7;margin-bottom:4px;transition:transform .08s,box-shadow .08s,background .12s,border-color .12s}
+.tile>.ic{color:var(--ink-2)}
+.tile[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 var(--ink);transform:translateY(4px);background:#FFFFFF}
+.tile[aria-pressed="true"]>.ic{color:var(--ink)}
+.tile .tick{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:9px;background:var(--ink);color:#FFFFFF;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.5);transition:opacity .12s,transform .18s cubic-bezier(.3,1.6,.5,1)}
+.tile[aria-pressed="true"] .tick{opacity:1;transform:scale(1)}
+.tile:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+</style>
+</helmet>
+<div class="scr">
+  <div class="row" style="gap: 8px; padding: 8px 20px 0 8px; min-height: 64px"><a href="E01-Welcome.dc.html" class="icon-btn" aria-label="Назад"><span class="ic i-arrow-left"></span></a><div class="row grow" role="img" aria-label="Крок 1 з 4"><div class="steps" aria-hidden="true"><span class="on"></span><span class=""></span><span class=""></span><span class=""></span></div></div></div>
+  <div class="body">
+    <div class="stack pad" style="gap: 10px; padding-top: 12px">
+      <h1 class="d2">Що зараз дається найважче?</h1>
+      <p class="s">Обери 3–5. Решту додаси, коли ці стануть легшими.</p>
+    </div>
+    <div class="pad" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 20px; padding-bottom: 20px">
+      <sc-for list="{{items}}" as="t" hint-placeholder-count="10">
+        <button class="tile" aria-pressed="{{t.on}}" onClick="{{t.toggle}}">
+          <span class="ic {{t.icon}}"></span>
+          <span>{{t.label}}</span>
+          <span class="tick"><span class="ic sm i-check"></span></span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  <div class="stack pad" style="gap: 10px; padding-top: 12px; padding-bottom: 28px; border-top: 1.5px solid #DCE0E7; background: #F4F5F7">
+    <p class="xs" role="status" style="text-align: center; color: {{hintC}}">{{hint}}</p>
+    <sc-if value="{{can}}" hint-placeholder-val="{{true}}"><a href="E02-Mode.dc.html" class="key" onClick="{{save}}">Далі</a></sc-if>
+    <sc-if value="{{cannot}}" hint-placeholder-val="{{false}}"><span class="key" role="link" aria-disabled="true" style="opacity: .4">Далі</span></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  ctx() { try { return JSON.parse(sessionStorage.getItem('lh.ctx') || '{}'); } catch (e) { return {}; } }
+  setCtx(o) { try { sessionStorage.setItem('lh.ctx', JSON.stringify(Object.assign(this.ctx(), o))); } catch (e) {} }
+  mark(id, t) { const c = this.ctx().counted || {}; c[id] = t || ''; this.setCtx({ counted: c }); }
+  tasks() { return {
+    shower: { title: 'Душ', low: 'душ', when: 'Після пробудження, з 10:00', mins: 10, icon: 'i-shower', remind: 'о 10:00', last: 'учора, 10:30',
+      steps: ['Взяти рушник і чисту білизну', 'Увімкнути теплу воду', 'Помитися, голову можна не мити', 'Вдягнути чисте'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вмивається морською водою і сміється від холоду.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    socks: { title: 'Чисті шкарпетки', low: 'чисті шкарпетки', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-sock', remind: 'о 10:00', last: 'учора, 10:40',
+      steps: ['Знайти чисту пару', 'Брудні одразу в кошик', 'Вдягнути'], story: 'Цей вогник запалить одне з вікон маяка. Ліна знайшла на горищі теплі шкарпетки в смужку.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    eat: { title: 'Поїсти', low: 'поїсти', when: 'Обід, з 13:30', mins: 20, icon: 'i-bowl-food', remind: 'о 13:30', last: 'учора, 14:10', photo: true,
+      steps: ['Подивитись, що вже є', 'Розігріти або зробити бутерброд', 'Сісти й поїсти', 'Тарілку в раковину'], story: 'Цей вогник запалить одне з вікон маяка. Ліна накриває стіл на двох: собі й Бризу.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Будь-що тепле або те, що вже є. Бутерброд теж рахується.',
+      cam: 'Покажи тарілку з їжею', ok: 'Бачу тарілку з гарячим. Смачного.', unsure: 'Схоже на їжу, але погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу їжі', no: 'На цьому фото їжі не видно. Можна спробувати ще раз або просто зарахувати.' },
+    water: { title: 'Склянка води', low: 'склянка води', when: 'Обід, з 13:30', mins: 1, icon: 'i-drop', remind: 'о 13:30', last: 'учора, 13:45',
+      steps: ['Взяти склянку', 'Налити води', 'Випити'], story: 'Цей вогник запалить одне з вікон маяка. Бриз п’є з миски поруч.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Одна склянка. Можна просто з‑під фільтра.' },
+    air: { title: 'Провітрити кімнату', low: 'провітрити кімнату', when: 'Обід, з 13:30', mins: 5, icon: 'i-wind', remind: 'о 13:30', last: 'позавчора',
+      steps: ['Відчинити вікно', 'Піти поїсти, поки провітрюється', 'Зачинити вікно'], story: 'Цей вогник запалить одне з вікон маяка. Ліна відчиняє віконниці назустріч морю.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Відчинити вікно і піти поїсти. Повітря зробить решту.' },
+    dishes: { title: 'Помити посуд', low: 'помити посуд', when: 'Увечері, з 19:00', mins: 15, icon: 'i-cooking-pot', remind: 'о 19:00', last: 'учора, 20:40', photo: true,
+      steps: ['Зібрати посуд у раковину', 'Замочити сковорідку в гарячій воді', 'Помити чашки й тарілки', 'Витерти стіл'], story: 'Цей вогник запалить одне з вікон маяка. Ліна якраз ставить чайник.', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      cam: 'Покажи чисту раковину або сушарку', ok: 'Чотири чисті тарілки на сушарці. Гарний вечір.', unsure: 'Схоже на кухню, але посуд погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу посуду', no: 'На цьому фото тарілок не видно. Можна спробувати ще раз або просто зарахувати.' },
+    laundry: { title: 'Розвісити прання', low: 'розвісити прання', when: 'Увечері, з 19:00', mins: 5, icon: 'i-washing-machine', remind: 'о 19:00', last: 'у середу',
+      steps: ['Дістати прання з машинки', 'Струсити кожну річ', 'Розвісити, спершу великі речі'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вішає прання на вітрі.', mo: 'evening', days: [0, 0, 1, 0, 0, 1, 0] },
+    teeth: { title: 'Почистити зуби', low: 'почистити зуби', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-tooth', remind: 'о 10:00', last: 'учора, 10:15', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    bed: { title: 'Застелити ліжко', low: 'застелити ліжко', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-bed', remind: 'о 10:00', last: 'позавчора', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    trash: { title: 'Винести сміття', low: 'винести сміття', when: 'Увечері, з 19:00', mins: 2, icon: 'i-trash', remind: 'о 19:00', last: 'у четвер', mo: 'evening', days: [1, 0, 0, 1, 0, 1, 0],
+      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка.' }
+  }; }
+  task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
+  mode() { return this.ctx().day || 'звичайний'; }
+  dayIds(m) { const c = this.ctx(); const T = this.tasks(); if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); return ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } return ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry']; }
+  dayDone(m) { const base = (m === 'перший день' || m === 'легкий день') ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  day(m, extra) {
+    m = m || this.mode(); const c = this.ctx();
+    const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
+    const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
+    const goal = m === 'легкий день' ? 1 : 3, pause = m === 'пауза', counted = !pause && n >= goal;
+    const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
+    const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
+    return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
+      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня' };
+  }
+  fireText(k, m) {
+    m = m || this.mode(); const goal = m === 'легкий день' ? 1 : 3;
+    if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
+    if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
+    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
+  }
+  park(id, v) { const p = this.ctx().parked || {}; if (v) p[id] = v; else delete p[id]; this.setCtx({ parked: p }); }
+  ret(k, d) { return (this.ctx().ret || {})[k] || d; }
+  setRet(k, v) { const r = this.ctx().ret || {}; r[k] = v; this.setCtx({ ret: r }); }
+  backHref() { const f = this.ctx().from; return f === 'now' ? 'E03a-Now.dc.html' : f === 'task' ? 'E04-Task.dc.html' : 'Main.dc.html'; }
+
+  constructor(p) { super(p); this.state = { sel: { eat: true, shower: true, socks: true, dishes: true, laundry: true } }; }
+  renderVals() {
+    const list = [['eat','Поїсти','i-bowl-food'],['shower','Душ','i-shower'],['teeth','Почистити зуби','i-tooth'],['socks','Чисті шкарпетки','i-sock'],['dishes','Помити посуд','i-cooking-pot'],['laundry','Розвісити прання','i-washing-machine'],['trash','Винести сміття','i-trash'],['bed','Застелити ліжко','i-bed'],['water','Склянка води','i-drop'],['tidy','Прибрати 5 хвилин','i-broom']];
+    const sel = this.state.sel;
+    const n = Object.values(sel).filter(Boolean).length;
+    const items = list.map(([id, label, icon]) => ({ label, icon, on: !!sel[id], toggle: () => this.setState({ sel: { ...sel, [id]: !sel[id] } }) }));
+    let hint = n < 3 ? 'Обрано ' + n + '. Додай ще ' + (3 - n) + (n === 2 ? '' : '–' + (5 - n)) + ', щоб набиралась мета дня' : 'Обрано ' + n + '. Гарний старт';
+    if (n === 0) hint = 'Обери хоча б одну';
+    if (n > 5) hint = 'Обрано ' + n + '. Можна, але з 3–5 легше втриматись';
+    const order = list.map((x) => x[0]).filter((id) => sel[id]);
+    return { items, hint, hintC: n > 5 ? '#7A5300' : '#4A5468', can: n > 0, cannot: n === 0, save: () => this.setCtx({ chosen: order }) };
+  }
+}
+</script>
+</body>
+</html>

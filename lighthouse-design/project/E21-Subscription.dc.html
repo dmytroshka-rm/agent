@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>E-21 Підписка</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
+<style>
+
+</style>
+</helmet>
+<div class="scr">
+  <div class="top"><a href="E20-Settings.dc.html" class="icon-btn" aria-label="Назад"><span class="ic i-arrow-left"></span></a><span class="title">Підписка</span><span style="width: 48px"></span></div>
+  <div class="body">
+    <div class="pad" style="padding-top: 4px">
+      <div class="stack" style="background: #1B2A4A; color: #FFFFFF; border-radius: 24px; padding: 20px; gap: 6px">
+        <span class="pill" style="align-self: flex-start; background: #FFFFFF; border-color: #FFFFFF; color: #131B2E">Пробні дні</span>
+        <span class="d2" style="margin-top: 8px">Premium · рік</span>
+        <span class="s" style="color: #C9D2E3">Безкоштовно по 31 грудня включно. Перша оплата — 1 січня</span>
+      </div>
+    </div>
+    <div class="list pad" style="padding-top: 10px">
+      <div class="li"><span class="grow">Потім</span><b>999 ₴ на рік</b></div>
+      <div class="li"><span class="grow">Нагадаю про оплату</span><b>30 грудня</b></div>
+      <div class="li"><span class="grow">Оплата через</span><b>App Store</b></div>
+    </div>
+    <section class="pad" style="padding-top: 18px; padding-bottom: 16px">
+      <h2 class="d3">Якщо скасувати</h2>
+      <ul class="stack" style="list-style: none; margin: 12px 0 0; padding: 0; gap: 12px">
+        <li class="row" style="gap: 12px; align-items: flex-start"><span class="ic i-check-circle" style="color: #4A5468"></span><span class="s" style="color: #131B2E">Справи, дні поспіль і календар залишаться</span></li>
+        <li class="row" style="gap: 12px; align-items: flex-start"><span class="ic i-film-strip" style="color: #4A5468"></span><span class="s" style="color: #131B2E">Серії, що вже вийшли, — твої назавжди</span></li>
+        <li class="row" style="gap: 12px; align-items: flex-start"><span class="ic i-pause-circle" style="color: #4A5468"></span><span class="s" style="color: #131B2E">Сезон стане на паузу і продовжиться з того ж місця</span></li>
+        <li class="row" style="gap: 12px; align-items: flex-start"><span class="ic i-camera" style="color: #4A5468"></span><span class="s" style="color: #131B2E">Перевірка фото — одна на день</span></li>
+      </ul>
+    </section>
+  </div>
+  <div class="stack pad" style="gap: 4px; padding-top: 10px; padding-bottom: 24px">
+    <button class="key light">Керувати в App Store</button>
+    <button class="ghost">Перейти на місячний план</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

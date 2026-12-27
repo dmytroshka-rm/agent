@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>E-08 Редактор справи</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
+<style>
+.rd{width:24px;height:24px;border-radius:12px;border:2px solid var(--ctl);flex:none;box-sizing:border-box;background:#fff}
+.choice[aria-checked="true"] .rd{border:7px solid var(--ink)}
+.dim{position:absolute;inset:0;background:rgba(19,27,46,.45);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 20px 28px;animation:rise .25s ease-out}
+.grab{width:40px;height:5px;border-radius:3px;background:#7D8699;margin:0 auto 12px}
+.fl{font:600 15px/20px var(--text);color:var(--ink);margin:0 0 10px}
+.field{width:100%;min-height:60px;border-radius:18px;border:2px solid #857E72;border-color:#8A93A3;background:#fff;padding:0 16px;font:500 20px/26px var(--text);color:var(--ink)}
+.field:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(47,79,181,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--ctl);background:#fff;font:600 15px/20px var(--text);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.day{width:44px;height:44px;border-radius:22px;border:2px solid var(--ctl);background:#fff;font:600 14px/18px var(--text);color:var(--ink);cursor:pointer;padding:0}
+.day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sec{padding:22px 20px 0}
+.setrow{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;border-bottom:1.5px solid var(--line);text-decoration:none;color:inherit}
+</style>
+</helmet>
+<div class="scr">
+  <div class="top" style="padding-right: 12px">
+    <a href="{{cancel}}" class="ghost mute">Скасувати</a>
+    <span class="title">{{head}}</span>
+    <a href="E09-Templates.dc.html" onClick="{{toTpl}}" class="ghost" style="color: #2F4FB5">Шаблони</a>
+  </div>
+  <div class="body" style="padding-bottom: 20px">
+    <div class="sec">
+      <label class="fl" for="nm">Що зробити</label>
+      <input id="nm" class="field" value="{{name}}" placeholder="Наприклад: полити вазони" maxlength="40">
+      <p class="xs" style="margin-top: 8px">Почни з дії: «помити», «розвісити», «винести».</p>
+    </div>
+    <div class="sec">
+      <p class="fl" id="whenL">Коли</p>
+      <div class="chips" role="radiogroup" aria-labelledby="whenL">
+        <sc-for list="{{when}}" as="a" hint-placeholder-count="4">
+          <button class="chip" role="radio" aria-checked="{{a.on}}" onClick="{{a.pick}}"><span class="ic sm {{a.icon}}"></span>{{a.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div class="sec">
+      <p class="fl">У які дні</p>
+      <div class="row" style="justify-content: space-between">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+          <button class="day" aria-pressed="{{d.on}}" aria-label="{{d.full}}" onClick="{{d.toggle}}">{{d.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div class="sec">
+      <button class="setrow tap" onClick="{{openRem}}" aria-haspopup="dialog" style="border-top: 1.5px solid #DCE0E7">
+        <span class="ic i-bell" style="color: #4A5468"></span><span class="grow t" style="font-size: 16px">Нагадати</span><span class="t" style="font-size: 16px; font-weight: 600">{{remind}}</span><span class="ic sm i-caret-right" style="color: #4A5468"></span>
+      </button>
+      <div class="setrow" style="flex-wrap: wrap; gap: 10px 14px; padding-bottom: 14px">
+        <span class="ic i-clock" style="color: #4A5468"></span><span class="grow t" style="font-size: 16px">Скільки часу, хв</span>
+        <div class="seg" role="group" aria-label="Скільки часу, хвилин" style="width: 100%; padding: 3px"><sc-for list="{{durs}}" as="u" hint-placeholder-count="6"><button aria-pressed="{{u.on}}" aria-label="{{u.n}} хвилин" style="padding: 0" onClick="{{u.pick}}">{{u.n}}</button></sc-for></div>
+      </div>
+    </div>
+    <div class="sec">
+      <p class="fl" id="howL">Як позначати</p>
+      <div class="stack" role="radiogroup" aria-labelledby="howL" style="gap: 8px">
+        <sc-for list="{{how}}" as="c" hint-placeholder-count="2">
+          <button class="choice" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}">
+            <span class="ic {{c.icon}}"></span>
+            <span class="stack grow"><span style="font: 600 16px/22px Onest">{{c.label}}</span><span class="xs">{{c.hint}}</span></span><span class="rd" aria-hidden="true"></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <div class="sec">
+      <button class="setrow tap" onClick="{{toggleSteps}}" aria-expanded="{{stepsOn}}" style="border-top: 1.5px solid #DCE0E7"><span class="ic i-list-checks" style="color: #4A5468"></span><span class="grow t" style="font-size: 16px">Розбити на маленькі кроки</span><span class="pill" style="min-height: 26px; font-size: 13px; background: #E9ECF1; border-color: #E9ECF1; color: #131B2E">Premium</span><span class="ic sm i-caret-down" style="color: #4A5468; transform: {{rot}}"></span></button>
+      <sc-if value="{{stepsOn}}" hint-placeholder-val="{{false}}">
+        <ol class="s" style="margin: 10px 0 0; padding-left: 22px; color: #131B2E; display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{steps}}" as="x" hint-placeholder-count="3"><li>{{x}}</li></sc-for>
+        </ol>
+        <p class="xs" style="margin-top: 8px">{{stepsNote}}</p>
+      </sc-if>
+      <sc-if value="{{isEdit}}" hint-placeholder-val="{{true}}"><button class="ghost mute" style="margin-top: 8px; margin-left: -14px" onClick="{{archive}}"><span class="ic sm i-archive"></span>Прибрати в архів</button></sc-if>
+      <sc-if value="{{archived}}" hint-placeholder-val="{{false}}"><div class="row" role="status" style="gap: 8px; margin-top: 10px; background: #E9ECF1; border-radius: 16px; padding: 12px 14px"><span class="s grow" style="color: #131B2E">Справу прибрано в архів. Повернути її можна в «Моєму розпорядку».</span><button class="ghost" style="color: #2F4FB5; padding: 0 6px" onClick="{{unarchive}}">Скасувати</button></div></sc-if>
+    </div>
+  </div>
+  <div class="pad" style="padding-top: 10px; padding-bottom: 24px; border-top: 1.5px solid #DCE0E7">
+    <a href="{{save}}" class="key" style="width: 100%">{{saveLabel}}</a>
+  </div>
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+    <div class="dim" onClick="{{closeRem}}"></div>
+    <div class="sheet" role="dialog" aria-label="Нагадати">
+      <div class="grab"></div>
+      <h2 class="d3" style="margin: 0 0 12px">Нагадати</h2>
+      <div class="stack" role="radiogroup" aria-label="Нагадати" style="gap: 8px">
+        <sc-for list="{{rems}}" as="o" hint-placeholder-count="3"><button class="choice" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}"><span class="grow" style="font: 600 16px/22px Onest">{{o.label}}</span><span class="rd" aria-hidden="true"></span></button></sc-for>
+      </div>
+      <button class="key light" style="width: 100%; margin-top: 14px" onClick="{{closeRem}}">Готово</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  ctx() { try { return JSON.parse(sessionStorage.getItem('lh.ctx') || '{}'); } catch (e) { return {}; } }
+  setCtx(o) { try { sessionStorage.setItem('lh.ctx', JSON.stringify(Object.assign(this.ctx(), o))); } catch (e) {} }
+  mark(id, t) { const c = this.ctx().counted || {}; c[id] = t || ''; this.setCtx({ counted: c }); }
+  tasks() { return {
+    shower: { title: 'Душ', low: 'душ', when: 'Після пробудження, з 10:00', mins: 10, icon: 'i-shower', remind: 'о 10:00', last: 'учора, 10:30',
+      steps: ['Взяти рушник і чисту білизну', 'Увімкнути теплу воду', 'Помитися, голову можна не мити', 'Вдягнути чисте'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вмивається морською водою і сміється від холоду.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    socks: { title: 'Чисті шкарпетки', low: 'чисті шкарпетки', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-sock', remind: 'о 10:00', last: 'учора, 10:40',
+      steps: ['Знайти чисту пару', 'Брудні одразу в кошик', 'Вдягнути'], story: 'Цей вогник запалить одне з вікон маяка. Ліна знайшла на горищі теплі шкарпетки в смужку.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    eat: { title: 'Поїсти', low: 'поїсти', when: 'Обід, з 13:30', mins: 20, icon: 'i-bowl-food', remind: 'о 13:30', last: 'учора, 14:10', photo: true,
+      steps: ['Подивитись, що вже є', 'Розігріти або зробити бутерброд', 'Сісти й поїсти', 'Тарілку в раковину'], story: 'Цей вогник запалить одне з вікон маяка. Ліна накриває стіл на двох: собі й Бризу.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Будь-що тепле або те, що вже є. Бутерброд теж рахується.',
+      cam: 'Покажи тарілку з їжею', ok: 'Бачу тарілку з гарячим. Смачного.', unsure: 'Схоже на їжу, але погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу їжі', no: 'На цьому фото їжі не видно. Можна спробувати ще раз або просто зарахувати.' },
+    water: { title: 'Склянка води', low: 'склянка води', when: 'Обід, з 13:30', mins: 1, icon: 'i-drop', remind: 'о 13:30', last: 'учора, 13:45',
+      steps: ['Взяти склянку', 'Налити води', 'Випити'], story: 'Цей вогник запалить одне з вікон маяка. Бриз п’є з миски поруч.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Одна склянка. Можна просто з‑під фільтра.' },
+    air: { title: 'Провітрити кімнату', low: 'провітрити кімнату', when: 'Обід, з 13:30', mins: 5, icon: 'i-wind', remind: 'о 13:30', last: 'позавчора',
+      steps: ['Відчинити вікно', 'Піти поїсти, поки провітрюється', 'Зачинити вікно'], story: 'Цей вогник запалить одне з вікон маяка. Ліна відчиняє віконниці назустріч морю.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Відчинити вікно і піти поїсти. Повітря зробить решту.' },
+    dishes: { title: 'Помити посуд', low: 'помити посуд', when: 'Увечері, з 19:00', mins: 15, icon: 'i-cooking-pot', remind: 'о 19:00', last: 'учора, 20:40', photo: true,
+      steps: ['Зібрати посуд у раковину', 'Замочити сковорідку в гарячій воді', 'Помити чашки й тарілки', 'Витерти стіл'], story: 'Цей вогник запалить одне з вікон маяка. Ліна якраз ставить чайник.', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      cam: 'Покажи чисту раковину або сушарку', ok: 'Чотири чисті тарілки на сушарці. Гарний вечір.', unsure: 'Схоже на кухню, але посуд погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу посуду', no: 'На цьому фото тарілок не видно. Можна спробувати ще раз або просто зарахувати.' },
+    laundry: { title: 'Розвісити прання', low: 'розвісити прання', when: 'Увечері, з 19:00', mins: 5, icon: 'i-washing-machine', remind: 'о 19:00', last: 'у середу',
+      steps: ['Дістати прання з машинки', 'Струсити кожну річ', 'Розвісити, спершу великі речі'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вішає прання на вітрі.', mo: 'evening', days: [0, 0, 1, 0, 0, 1, 0] },
+    teeth: { title: 'Почистити зуби', low: 'почистити зуби', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-tooth', remind: 'о 10:00', last: 'учора, 10:15', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    bed: { title: 'Застелити ліжко', low: 'застелити ліжко', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-bed', remind: 'о 10:00', last: 'позавчора', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    trash: { title: 'Винести сміття', low: 'винести сміття', when: 'Увечері, з 19:00', mins: 2, icon: 'i-trash', remind: 'о 19:00', last: 'у четвер', mo: 'evening', days: [1, 0, 0, 1, 0, 1, 0],
+      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка.' }
+  }; }
+  task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
+  mode() { return this.ctx().day || 'звичайний'; }
+  dayIds(m) { const c = this.ctx(); const T = this.tasks(); if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); return ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } return ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry']; }
+  dayDone(m) { const base = (m === 'перший день' || m === 'легкий день') ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  day(m, extra) {
+    m = m || this.mode(); const c = this.ctx();
+    const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
+    const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
+    const goal = m === 'легкий день' ? 1 : 3, pause = m === 'пауза', counted = !pause && n >= goal;
+    const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
+    const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
+    return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
+      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня' };
+  }
+  fireText(k, m) {
+    m = m || this.mode(); const goal = m === 'легкий день' ? 1 : 3;
+    if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
+    if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
+    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
+  }
+  park(id, v) { const p = this.ctx().parked || {}; if (v) p[id] = v; else delete p[id]; this.setCtx({ parked: p }); }
+  ret(k, d) { return (this.ctx().ret || {})[k] || d; }
+  setRet(k, v) { const r = this.ctx().ret || {}; r[k] = v; this.setCtx({ ret: r }); }
+  backHref() { const f = this.ctx().from; return f === 'now' ? 'E03a-Now.dc.html' : f === 'task' ? 'E04-Task.dc.html' : 'Main.dc.html'; }
+
+  constructor(p) { super(p); const isNew = this.ctx().editor === 'new', T = this.task(); const w = T.mo || 'evening';
+    const near = [2, 5, 10, 15, 20, 30].reduce((a, b) => Math.abs(b - T.mins) < Math.abs(a - T.mins) ? b : a, 5);
+    this.state = { isNew, when: isNew ? 'any' : w, days: isNew ? [1, 1, 1, 1, 1, 1, 1] : (T.days || [1, 1, 1, 1, 1, 1, 1]).slice(), how: isNew ? 'tap' : (T.photo ? 'photo' : 'tap'), steps: false,
+      mins: isNew ? 5 : near, rem: isNew ? 2 : 0, sheet: false, arch: false }; }
+  renderVals() {
+    const s = this.state;
+    const W = [['morning', 'Після пробудження', 'i-sun-horizon'], ['lunch', 'Обід', 'i-fork-knife'], ['work', 'Після роботи', 'i-briefcase'], ['evening', 'Вечір', 'i-moon'], ['any', 'Будь-коли', 'i-clock']];
+    const D = [['Пн', 'понеділок'], ['Вт', 'вівторок'], ['Ср', 'середа'], ['Чт', 'четвер'], ['Пт', 'пʼятниця'], ['Сб', 'субота'], ['Нд', 'неділя']];
+    const H = [['tap', 'Утриманням', 'Утримай, і справу зараховано. Я тобі вірю.', 'i-hand-tap'], ['photo', 'Показати фото', 'Гляну на результат і одразу видалю фото.', 'i-camera']];
+    const T = this.task(), isNew = s.isNew;
+    const R = [['Коли настає момент дня', isNew ? 'з моментом дня' : T.remind], ['На годину пізніше', 'на годину пізніше'], ['Не нагадувати', 'не нагадувати']];
+    return {
+      head: isNew ? 'Нова справа' : 'Змінити справу', name: isNew ? '' : T.title, isEdit: !isNew && !s.arch, archived: s.arch, notArchived: !s.arch,
+      remind: R[s.rem][1], steps: isNew ? [] : T.steps,
+      stepsNote: isNew ? 'Напиши, що зробити, і я запропоную 3–4 маленькі кроки. Кожен можна змінити.' : 'Кроки підказую я. Кожен можна змінити або прибрати.',
+      cancel: isNew ? 'E09-Templates.dc.html' : 'E04-Task.dc.html', save: isNew || s.arch ? 'Main.dc.html' : 'E04-Task.dc.html', saveLabel: s.arch ? 'До списку' : isNew ? 'Додати справу' : 'Зберегти',
+      toTpl: () => this.setRet('templates', 'E08-Editor.dc.html'),
+      archive: () => this.setState({ arch: true }), unarchive: () => this.setState({ arch: false }),
+      sheet: s.sheet, openRem: () => this.setState({ sheet: true }), closeRem: () => this.setState({ sheet: false }),
+      rems: R.map(([label], i) => ({ label, on: s.rem === i, pick: () => this.setState({ rem: i, sheet: false }) })),
+      durs: [2, 5, 10, 15, 20, 30].map((n) => ({ n, on: s.mins === n, pick: () => this.setState({ mins: n }) })),
+      stepsOn: s.steps, rot: s.steps ? 'rotate(180deg)' : 'none', toggleSteps: () => this.setState({ steps: !s.steps }),
+      when: W.map(([id, label, icon]) => ({ label, icon, on: s.when === id, pick: () => this.setState({ when: id }) })),
+      days: D.map(([label, full], i) => ({ label, full, on: !!s.days[i], toggle: () => { const d = s.days.slice(); d[i] = d[i] ? 0 : 1; this.setState({ days: d }); } })),
+      how: H.map(([id, label, hint, icon]) => ({ label, hint, icon, on: s.how === id, pick: () => this.setState({ how: id }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

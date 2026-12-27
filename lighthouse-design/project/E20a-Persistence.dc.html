@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>E-20a Наполегливість</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
+<style>
+.radio{width:24px;height:24px;border-radius:12px;border:2.5px solid var(--ctl);display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.radio span{width:12px;height:12px;border-radius:6px;background:var(--ink);transform:scale(0);transition:transform .15s}
+.choice[aria-checked="true"] .radio{border-color:var(--ink)}
+.choice[aria-checked="true"] .radio span{transform:scale(1)}
+.choice{box-shadow:0 4px 0 var(--line);margin-bottom:4px}
+.choice[aria-checked="true"]{box-shadow:inset 0 0 0 1px var(--ink);transform:translateY(4px);background:#FFFFFF}
+.choice:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.lvl{display:flex;gap:3px;align-items:flex-end}
+.lvl i{width:6px;border-radius:2px;background:#AEB5C2}
+.lvl i:nth-child(1){height:8px}.lvl i:nth-child(2){height:13px}.lvl i:nth-child(3){height:18px}
+.lvl i.on{background:var(--ink)}
+</style>
+</helmet>
+<div class="scr">
+  <div class="top"><a href="E20-Settings.dc.html" class="icon-btn" aria-label="Назад"><span class="ic i-arrow-left"></span></a><span class="title">Наполегливість</span><span style="width: 48px"></span></div>
+  <div class="body">
+    <div class="stack pad" style="gap: 10px; padding-top: 12px">
+      <p class="s">Коли справа зависає, я підштовхну. Обери, наскільки сильно. Зміни діють з наступного нагадування.</p>
+    </div>
+    <div class="stack pad" role="radiogroup" aria-label="Наполегливість" style="gap: 12px; padding-top: 20px">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+        <button class="choice" role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="align-items: flex-start; padding: 16px">
+          <span class="radio"><span></span></span>
+          <span class="stack grow" style="gap: 4px">
+            <span class="row" style="gap: 10px; justify-content: space-between"><span style="font: 600 18px/24px Onest">{{m.title}}</span><span class="lvl" aria-hidden="true"><i class="on"></i><i class="{{m.b2}}"></i><i class="{{m.b3}}"></i></span></span>
+            <span class="s">{{m.text}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <p class="xs pad" style="padding-top: 16px; display: flex; gap: 8px; align-items: center"><span class="ic sm i-moon-stars"></span>Уночі я мовчу в будь-якому режимі.</p>
+  </div>
+  <div class="pad" style="padding-top: 12px; padding-bottom: 28px">
+    <a href="E20-Settings.dc.html" class="key" style="width: 100%">Готово</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'medium' }; }
+  renderVals() {
+    const data = [
+      { id: 'soft', title: 'Мʼяко', lvl: 1, text: 'Одне нагадування, коли настає час справи. Увечері — спокійний підсумок.' },
+      { id: 'medium', title: 'Помірно', lvl: 2, text: 'Якщо не вийшло, нагадаю ще раз і запропоную почати з 2 хвилин.' },
+      { id: 'hard', title: 'Суворо', lvl: 3, text: 'Нагадаю до трьох разів про кожну справу. Для тих, кому потрібен «хтось над душею».' }
+    ];
+    const cur = this.state.mode;
+    return { modes: data.map((m) => ({ ...m, on: m.id === cur, b2: m.lvl >= 2 ? 'on' : '', b3: m.lvl >= 3 ? 'on' : '', pick: () => this.setState({ mode: m.id }) })) };
+  }
+}
+</script>
+</body>
+</html>

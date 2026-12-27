@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>E-27 Спільний дім</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
+<style>
+.av{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font:700 14px/18px var(--text);flex:none;border:0}
+.av.btn{cursor:pointer}
+.av.btn:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.bar{height:10px;border-radius:5px;background:#E6E9EE;overflow:hidden;display:block}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--beam)}
+</style>
+</helmet>
+<div class="scr">
+  <div class="top"><a href="E20-Settings.dc.html" class="icon-btn" aria-label="Назад"><span class="ic i-arrow-left"></span></a><span class="title">Наш дім</span><button class="ghost" onClick="{{invite}}" style="color: #2F4FB5"><span class="ic sm i-share-network"></span>Запросити</button></div>
+  <div class="body">
+    <section class="pad" style="padding-top: 6px">
+      <div class="row" style="gap: 14px; background: #FFFFFF; border-radius: 22px; padding: 16px">
+        <div class="row" style="flex: none"><span class="av" style="background: #1B2A4A; color: #FFFFFF">Ти</span><span class="av" style="background: #E6E1F7; color: #4F3F9A; margin-left: -10px; box-shadow: 0 0 0 3px #FFFFFF">О</span></div>
+        <span class="stack grow"><span class="num" style="font-size: 26px; line-height: 30px">9</span><span class="xs">спільних справ зроблено цього тижня</span></span>
+      </div>
+      <p class="xs" style="margin-top: 12px; display: flex; gap: 8px"><span class="ic sm i-eye"></span>Тут видно лише спільні справи. Твої особисті справи, фото і дні поспіль бачиш тільки ти.</p>
+      <sc-if value="{{note}}" hint-placeholder-val="{{false}}"><p class="s" role="status" style="margin-top: 10px; color: #131B2E">{{note}}</p></sc-if>
+    </section>
+    <section class="pad" style="padding-top: 22px; padding-bottom: 20px">
+      <h2 class="d3">Спільні справи</h2>
+      <div class="list" style="margin-top: 6px">
+        <sc-for list="{{chores}}" as="c" hint-placeholder-count="4">
+          <div class="li"><span class="av" style="background: {{c.bg}}; color: {{c.fg}}" aria-hidden="true">{{c.who}}</span><span class="stack grow"><span class="t" style="font-size: 16px">{{c.t}}</span><span class="xs">{{c.m}}</span></span><button class="ghost" onClick="{{c.act}}" aria-label="{{c.aria}}" style="color: #2F4FB5; font-size: 15px; padding: 0 8px">{{c.btn}}</button></div>
+        </sc-for>
+      </div>
+      <p class="xs" style="margin-top: 8px">Справу можна передати лише за згодою: Оля отримає запит і відповість сама.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { a: { dishes: 'me', trash: 'o', laundry: 'me', floor: 'o' }, ask: {}, note: '' }; }
+  renderVals() {
+    const { a, ask } = this.state;
+    const list = [['dishes', 'Помити посуд', 'Щодня · 19:00'], ['trash', 'Винести сміття', 'Пн, Чт'], ['laundry', 'Розвісити прання', 'Ср, Сб'], ['floor', 'Помити підлогу', 'Неділя']];
+    const chores = list.map(([id, t, m]) => {
+      const me = a[id] === 'me', asked = !!ask[id];
+      return { t, who: me ? 'Ти' : 'О', bg: me ? '#1B2A4A' : '#E6E1F7', fg: me ? '#FFFFFF' : '#4F3F9A',
+        m: m + ' · ' + (asked ? 'чекає відповіді Олі' : me ? 'твоя' : 'Олина'),
+        btn: asked ? 'Скасувати' : me ? 'Передати' : 'Взяти собі',
+        aria: (asked ? 'Скасувати запит: ' : me ? 'Передати Олі: ' : 'Взяти собі: ') + t,
+        act: () => this.setState({ ask: { ...ask, [id]: !asked }, note: asked ? '' : (me ? 'Запит надіслано. Справа твоя, доки Оля не погодиться.' : 'Запит надіслано. Справа перейде до тебе, коли Оля погодиться.') }) };
+    });
+    return { chores, note: this.state.note, invite: () => this.setState({ note: 'Посилання скопійовано. Надішли його тому, з ким живеш.' }) };
+  }
+}
+</script>
+</body>
+</html>

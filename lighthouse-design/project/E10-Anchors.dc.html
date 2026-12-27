@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>E-10 Мій розпорядок</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
+<style>
+.fl{font:600 15px/20px var(--text);color:var(--ink);margin:0 0 10px}
+.field{width:100%;min-height:60px;border-radius:18px;border:2px solid #857E72;border-color:#8A93A3;background:#fff;padding:0 16px;font:500 20px/26px var(--text);color:var(--ink)}
+.field:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(47,79,181,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--ctl);background:#fff;font:600 15px/20px var(--text);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.day{width:44px;height:44px;border-radius:22px;border:2px solid var(--ctl);background:#fff;font:600 14px/18px var(--text);color:var(--ink);cursor:pointer;padding:0}
+.day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sec{padding:22px 20px 0}
+.setrow{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;border-bottom:1.5px solid var(--line);text-decoration:none;color:inherit}
+
+.mom{background:#fff;border-radius:22px;padding:12px 8px 8px 16px;border:1.5px solid var(--line)}
+.order{list-style:none;margin:8px 0 0;padding:0 8px 0 0;display:flex;flex-direction:column}
+.order li{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1.5px solid var(--line);font:500 15px/20px var(--text)}
+.order .n{width:24px;height:24px;border-radius:8px;background:#E9ECF1;font:600 13px/24px var(--text);text-align:center;flex:none}
+.up{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);cursor:pointer;flex:none}
+.up:focus-visible{outline:3px solid var(--link)}
+.dim{position:absolute;inset:0;background:rgba(19,27,46,.45);animation:rise .2s ease-out}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 20px 28px;animation:rise .25s ease-out;display:flex;flex-direction:column;gap:14px}
+.grab{width:40px;height:5px;border-radius:3px;background:#C4CAD4;margin:0 auto}
+</style>
+</helmet>
+<div class="scr">
+  <div class="top">
+    <a href="E20-Settings.dc.html" class="icon-btn" aria-label="Назад"><span class="ic i-arrow-left"></span></a>
+    <span class="title">Мій розпорядок</span>
+    <span style="width: 48px"></span>
+  </div>
+  <div class="body" style="padding-bottom: 24px">
+    <p class="s pad" style="padding-top: 4px">Справи привʼязані до моментів дня. «Після пробудження» запамʼятовується краще, ніж «о 08:40».</p>
+    <div class="stack pad" style="gap: 12px; padding-top: 18px">
+      <sc-for list="{{moments}}" as="m" hint-placeholder-count="4">
+        <section class="mom">
+          <div class="row" style="gap: 12px">
+            <span class="ic {{m.icon}}" style="color: #4A5468"></span>
+            <span class="stack grow"><span style="font: 600 17px/22px Onest">{{m.title}}</span><span class="xs">{{m.time}}</span></span>
+            <button class="icon-btn" onClick="{{m.edit}}" aria-label="Змінити: {{m.title}}"><span class="ic sm i-pencil-simple"></span></button>
+          </div>
+          <ol class="order">
+            <sc-for list="{{m.tasks}}" as="t" hint-placeholder-count="2"><li><span class="n">{{t.n}}</span><span class="grow">{{t.title}}</span><button class="up" onClick="{{t.up}}" aria-label="Підняти вище: {{t.title}}" aria-disabled="{{t.first}}" style="opacity: {{t.op}}"><span class="ic sm i-caret-down" style="transform: rotate(180deg)"></span></button></li></sc-for>
+          </ol>
+        </section>
+      </sc-for>
+      <button class="ghost" onClick="{{add}}" style="align-self: flex-start; margin-left: -14px"><span class="ic i-plus"></span>Додати момент</button>
+    </div>
+    <div class="pad" style="padding-top: 10px">
+      <button class="setrow tap" onClick="{{night}}" style="border-top: 1.5px solid #DCE0E7"><span class="ic i-moon-stars" style="color: #4A5468"></span><span class="stack grow"><span class="t" style="font-size: 16px">Ніч без сповіщень</span><span class="xs">Навіть у суворому режимі</span></span><span class="t" style="font-size: 16px; font-weight: 600">23:00–08:00</span></button>
+      <div class="setrow"><span class="ic i-bed" style="color: #4A5468"></span><span class="stack grow"><span class="t" style="font-size: 16px">Не сплю допізна</span><span class="xs">Справи після півночі — ще у вчорашній день</span></span><button class="sw" role="switch" aria-checked="{{late}}" aria-label="Не сплю допізна" onClick="{{toggleLate}}"></button></div>
+    </div>
+  </div>
+
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+    <div class="dim" onClick="{{close}}"></div>
+    <div class="sheet" role="dialog" aria-label="{{sheetTitle}}">
+      <span class="grab" aria-hidden="true"></span>
+      <h2 class="d3">{{sheetTitle}}</h2>
+      <sc-if value="{{isMoment}}" hint-placeholder-val="{{true}}">
+        <div class="stack" style="gap: 14px">
+          <div><label class="fl" for="mn">Назва</label><input id="mn" class="field" value="{{sheetName}}" placeholder="Наприклад: після тренування"></div>
+          <div class="row" style="gap: 12px"><div class="grow"><label class="fl" for="t1">Будні</label><input id="t1" class="field" value="{{sheetTime}}"></div><div class="grow"><label class="fl" for="t2">Вихідні</label><input id="t2" class="field" value="{{sheetWe}}" placeholder="не потрібно"></div></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{isNight}}" hint-placeholder-val="{{false}}">
+        <div class="row" style="gap: 12px"><div class="grow"><label class="fl" for="n1">Від</label><input id="n1" class="field" value="23:00"></div><div class="grow"><label class="fl" for="n2">До</label><input id="n2" class="field" value="08:00"></div></div>
+      </sc-if>
+      <button class="key" onClick="{{close}}">Зберегти</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sheet: null, late: true, order: {
+      wake: ['Душ', 'Чисті шкарпетки'], lunch: ['Поїсти', 'Склянка води', 'Провітрити кімнату'],
+      work: ['Розібрати сумку'], eve: ['Помити посуд', 'Розвісити прання'] } };
+  }
+  renderVals() {
+    const s = this.state;
+    const M = [
+      { id: 'wake', title: 'Після пробудження', time: 'Будні 08:00 · вихідні 10:00', t: '08:00', we: '10:00', icon: 'i-sun-horizon' },
+      { id: 'lunch', title: 'Обід', time: 'Щодня 13:30', t: '13:30', we: '13:30', icon: 'i-fork-knife' },
+      { id: 'work', title: 'Після роботи', time: 'Будні 18:30', t: '18:30', icon: 'i-briefcase' },
+      { id: 'eve', title: 'Вечір', time: 'Щодня 19:00', t: '19:00', we: '19:00', icon: 'i-moon' }
+    ];
+    const up = (id, i) => () => { if (i === 0) return; const a = s.order[id].slice(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; this.setState({ order: { ...s.order, [id]: a } }); };
+    const sh = s.sheet;
+    return {
+      moments: M.map((m) => ({ ...m,
+        edit: () => this.setState({ sheet: { kind: 'moment', title: 'Момент дня', name: m.title, time: m.t, we: m.we || '' } }),
+        tasks: s.order[m.id].map((title, i) => ({ title, n: i + 1, first: i === 0, op: i === 0 ? '.35' : '1', up: up(m.id, i) })) })),
+      add: () => this.setState({ sheet: { kind: 'moment', title: 'Новий момент', name: '', time: '07:30' } }),
+      night: () => this.setState({ sheet: { kind: 'night', title: 'Ніч без сповіщень' } }),
+      close: () => this.setState({ sheet: null }),
+      late: s.late, toggleLate: () => this.setState({ late: !s.late }),
+      sheet: !!sh, sheetTitle: sh ? sh.title : '', isMoment: !!sh && sh.kind === 'moment', isNight: !!sh && sh.kind === 'night',
+      sheetName: sh && sh.name || '', sheetTime: sh && sh.time || '', sheetWe: sh && sh.we || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>E-20 Профіль і налаштування</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme.css">
+<style>
+.grp{padding:22px 20px 0}
+.grp h2{margin:0 0 4px}
+.setrow{display:flex;align-items:center;gap:14px;min-height:58px;padding:6px 0;border-bottom:1.5px solid var(--line);text-decoration:none;color:inherit;width:100%;background:transparent;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;cursor:pointer}
+.setrow:last-child{border-bottom:0}
+.setrow .v{font:500 16px/22px var(--text);color:var(--ink-2)}
+.setrow .ic.lead-ic{color:var(--ink-2)}
+.dim{position:absolute;inset:0;background:rgba(19,27,46,.45);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 20px 28px;animation:rise .25s ease-out}
+.grab{width:40px;height:5px;border-radius:3px;background:#7D8699;margin:0 auto 12px}
+.opt[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt .rk{opacity:0}.opt[aria-checked="true"] .rk{opacity:1}
+</style>
+</helmet>
+<div class="scr">
+  <div class="body">
+    <div class="pad" style="padding-top: 20px"><h1 class="h1u">Профіль</h1></div>
+    <div class="pad" style="padding-top: 16px">
+      <a href="E21-Subscription.dc.html" class="row" style="gap: 14px; background: #1B2A4A; color: #FFFFFF; border-radius: 22px; padding: 16px; text-decoration: none">
+        <span style="width: 44px; height: 44px; border-radius: 14px; background: #2E4372; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><span class="ic i-crown"></span></span>
+        <span class="stack grow"><span style="font: 600 16px/22px Onest">Premium · пробні дні</span><span class="xs" style="color: #C9D2E3">Безкоштовно до 31 грудня включно</span></span>
+        <span class="ic sm i-caret-right"></span>
+      </a>
+    </div>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <section class="grp">
+        <h2 class="over">{{g.title}}</h2>
+        <div class="stack">
+          <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+            <sc-if value="{{r.isSw}}" hint-placeholder-val="{{false}}">
+              <div class="setrow"><span class="ic lead-ic {{r.icon}}"></span><span class="grow t" style="font-size: 16px">{{r.label}}</span><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.label}}" onClick="{{r.toggle}}"></button></div>
+            </sc-if>
+            <sc-if value="{{r.isBtn}}" hint-placeholder-val="{{false}}">
+              <button class="setrow tap" onClick="{{r.cycle}}" aria-haspopup="dialog" aria-label="{{r.label}}: {{r.value}}"><span class="ic lead-ic {{r.icon}}"></span><span class="grow t" style="font-size: 16px">{{r.label}}</span><span class="v">{{r.value}}</span><span class="ic sm i-caret-right" style="color: #4A5468"></span></button>
+            </sc-if>
+            <sc-if value="{{r.isLink}}" hint-placeholder-val="{{true}}">
+              <a class="setrow" href="{{r.href}}" onClick="{{r.act}}"><span class="ic lead-ic {{r.icon}}"></span><span class="grow t" style="font-size: 16px">{{r.label}}</span><span class="v">{{r.value}}</span><span class="ic sm i-caret-right" style="color: #4A5468"></span></a>
+            </sc-if>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+    <div class="pad" style="padding-top: 18px; padding-bottom: 24px">
+      <a href="E24-Crisis.dc.html" onClick="{{crisis}}" class="row" style="gap: 14px; background: #EFEBFA; border-radius: 20px; padding: 14px 16px; text-decoration: none; color: #3B3270">
+        <span class="ic i-hand-heart"></span><span class="grow" style="font: 600 16px/22px Onest">Мені зараз важко</span><span class="ic sm i-caret-right"></span>
+      </a>
+    </div>
+  </div>
+  <dc-import name="TabBar" active="profile" hint-size="390px,84px"></dc-import>
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+    <div class="dim" onClick="{{close}}"></div>
+    <div class="sheet" role="dialog" aria-label="{{sheetTitle}}">
+      <div class="grab"></div>
+      <h2 class="d3" style="margin: 0 0 6px">{{sheetTitle}}</h2>
+      <sc-if value="{{isLang}}" hint-placeholder-val="{{false}}">
+        <p class="s" style="margin: 0 0 16px">Мову додатка змінюють у налаштуваннях iPhone: там є всі доступні мови, а додаток підлаштується сам.</p>
+        <button class="key" style="width: 100%" onClick="{{close}}">Відкрити налаштування iPhone</button>
+      </sc-if>
+      <sc-if value="{{notLang}}" hint-placeholder-val="{{true}}">
+        <p class="s" style="margin: 0 0 12px">{{sheetHint}}</p>
+        <div class="stack" role="radiogroup" aria-label="{{sheetTitle}}" style="gap: 8px">
+          <sc-for list="{{opts}}" as="o" hint-placeholder-count="3">
+            <button class="choice opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}"><span class="stack grow"><span class="row" style="gap: 8px"><span style="font: 600 16px/22px Onest">{{o.label}}</span><sc-if value="{{o.prem}}" hint-placeholder-val="{{false}}"><span class="pill" style="min-height: 24px; font-size: 12px; background: #E9ECF1; border-color: #E9ECF1; color: #131B2E">Premium</span></sc-if></span><span class="xs">{{o.sub}}</span></span><span class="ic sm i-check rk"></span></button>
+          </sc-for>
+        </div>
+        <button class="key light" style="width: 100%; margin-top: 14px" onClick="{{close}}">Готово</button>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  ctx() { try { return JSON.parse(sessionStorage.getItem('lh.ctx') || '{}'); } catch (e) { return {}; } }
+  setCtx(o) { try { sessionStorage.setItem('lh.ctx', JSON.stringify(Object.assign(this.ctx(), o))); } catch (e) {} }
+  mark(id, t) { const c = this.ctx().counted || {}; c[id] = t || ''; this.setCtx({ counted: c }); }
+  tasks() { return {
+    shower: { title: 'Душ', low: 'душ', when: 'Після пробудження, з 10:00', mins: 10, icon: 'i-shower', remind: 'о 10:00', last: 'учора, 10:30',
+      steps: ['Взяти рушник і чисту білизну', 'Увімкнути теплу воду', 'Помитися, голову можна не мити', 'Вдягнути чисте'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вмивається морською водою і сміється від холоду.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    socks: { title: 'Чисті шкарпетки', low: 'чисті шкарпетки', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-sock', remind: 'о 10:00', last: 'учора, 10:40',
+      steps: ['Знайти чисту пару', 'Брудні одразу в кошик', 'Вдягнути'], story: 'Цей вогник запалить одне з вікон маяка. Ліна знайшла на горищі теплі шкарпетки в смужку.', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1] },
+    eat: { title: 'Поїсти', low: 'поїсти', when: 'Обід, з 13:30', mins: 20, icon: 'i-bowl-food', remind: 'о 13:30', last: 'учора, 14:10', photo: true,
+      steps: ['Подивитись, що вже є', 'Розігріти або зробити бутерброд', 'Сісти й поїсти', 'Тарілку в раковину'], story: 'Цей вогник запалить одне з вікон маяка. Ліна накриває стіл на двох: собі й Бризу.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Будь-що тепле або те, що вже є. Бутерброд теж рахується.',
+      cam: 'Покажи тарілку з їжею', ok: 'Бачу тарілку з гарячим. Смачного.', unsure: 'Схоже на їжу, але погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу їжі', no: 'На цьому фото їжі не видно. Можна спробувати ще раз або просто зарахувати.' },
+    water: { title: 'Склянка води', low: 'склянка води', when: 'Обід, з 13:30', mins: 1, icon: 'i-drop', remind: 'о 13:30', last: 'учора, 13:45',
+      steps: ['Взяти склянку', 'Налити води', 'Випити'], story: 'Цей вогник запалить одне з вікон маяка. Бриз п’є з миски поруч.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Одна склянка. Можна просто з‑під фільтра.' },
+    air: { title: 'Провітрити кімнату', low: 'провітрити кімнату', when: 'Обід, з 13:30', mins: 5, icon: 'i-wind', remind: 'о 13:30', last: 'позавчора',
+      steps: ['Відчинити вікно', 'Піти поїсти, поки провітрюється', 'Зачинити вікно'], story: 'Цей вогник запалить одне з вікон маяка. Ліна відчиняє віконниці назустріч морю.', mo: 'lunch', days: [1, 1, 1, 1, 1, 1, 1], hint: 'Відчинити вікно і піти поїсти. Повітря зробить решту.' },
+    dishes: { title: 'Помити посуд', low: 'помити посуд', when: 'Увечері, з 19:00', mins: 15, icon: 'i-cooking-pot', remind: 'о 19:00', last: 'учора, 20:40', photo: true,
+      steps: ['Зібрати посуд у раковину', 'Замочити сковорідку в гарячій воді', 'Помити чашки й тарілки', 'Витерти стіл'], story: 'Цей вогник запалить одне з вікон маяка. Ліна якраз ставить чайник.', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      cam: 'Покажи чисту раковину або сушарку', ok: 'Чотири чисті тарілки на сушарці. Гарний вечір.', unsure: 'Схоже на кухню, але посуд погано видно. Наступного разу трохи ближче. Справа все одно твоя.',
+      noT: 'Не бачу посуду', no: 'На цьому фото тарілок не видно. Можна спробувати ще раз або просто зарахувати.' },
+    laundry: { title: 'Розвісити прання', low: 'розвісити прання', when: 'Увечері, з 19:00', mins: 5, icon: 'i-washing-machine', remind: 'о 19:00', last: 'у середу',
+      steps: ['Дістати прання з машинки', 'Струсити кожну річ', 'Розвісити, спершу великі речі'], story: 'Цей вогник запалить одне з вікон маяка. Ліна вішає прання на вітрі.', mo: 'evening', days: [0, 0, 1, 0, 0, 1, 0] },
+    teeth: { title: 'Почистити зуби', low: 'почистити зуби', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-tooth', remind: 'о 10:00', last: 'учора, 10:15', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Взяти щітку', 'Дві хвилини, можна під музику'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    bed: { title: 'Застелити ліжко', low: 'застелити ліжко', when: 'Після пробудження, з 10:00', mins: 2, icon: 'i-bed', remind: 'о 10:00', last: 'позавчора', mo: 'morning', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Розправити ковдру', 'Подушку нагору'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    trash: { title: 'Винести сміття', low: 'винести сміття', when: 'Увечері, з 19:00', mins: 2, icon: 'i-trash', remind: 'о 19:00', last: 'у четвер', mo: 'evening', days: [1, 0, 0, 1, 0, 1, 0],
+      steps: ['Зав’язати пакет', 'Винести, коли йдеш надвір'], story: 'Цей вогник запалить одне з вікон маяка.' },
+    tidy: { title: 'Прибрати 5 хвилин', low: 'прибрати 5 хвилин', when: 'Увечері, з 19:00', mins: 5, icon: 'i-broom', remind: 'о 19:00', last: 'у середу', mo: 'evening', days: [1, 1, 1, 1, 1, 1, 1],
+      steps: ['Увімкнути таймер на 5 хвилин', 'Прибрати те, що перед очима'], story: 'Цей вогник запалить одне з вікон маяка.' }
+  }; }
+  task() { const T = this.tasks(); const id = this.ctx().task; return T[id] ? { id, ...T[id] } : { id: 'dishes', ...T.dishes }; }
+  mode() { return this.ctx().day || 'звичайний'; }
+  dayIds(m) { const c = this.ctx(); const T = this.tasks(); if (m === 'перший день') { const ch = (c.chosen || []).filter((k) => T[k]); return ch.length ? ch : ['shower', 'socks', 'eat', 'dishes', 'laundry']; } return ['shower', 'socks', 'eat', 'water', 'air', 'dishes', 'laundry']; }
+  dayDone(m) { const base = (m === 'перший день' || m === 'легкий день') ? {} : { shower: '10:12', socks: '10:20' }; const c = this.ctx().counted || {}; const d = { ...base }; Object.keys(c).forEach((k) => { if (c[k]) d[k] = c[k]; else delete d[k]; }); return d; }
+  day(m, extra) {
+    m = m || this.mode(); const c = this.ctx();
+    const done = { ...this.dayDone(m), ...(extra || {}) }; Object.keys(done).forEach((k) => { if (!done[k]) delete done[k]; });
+    const ids = this.dayIds(m), n = ids.filter((k) => done[k]).length;
+    const goal = m === 'легкий день' ? 1 : 3, pause = m === 'пауза', counted = !pause && n >= goal;
+    const missed = m === 'латаю вчора' || m === 'вчора пропущено', patched = m === 'латаю вчора' && n >= 4;
+    const streak = m === 'перший день' ? (counted ? 1 : 0) : pause ? 12 : 11 + (missed ? (patched ? 1 : 0) : 1) + (counted ? 1 : 0);
+    return { m, done, ids, n, goal, pause, counted, missed, patched, streak, left: Math.max(goal - n, 0), parked: c.parked || {},
+      light: c.lightTask || 'eat', pauseEnd: c.pauseEnd || '28 грудня' };
+  }
+  fireText(k, m) {
+    m = m || this.mode(); const goal = m === 'легкий день' ? 1 : 3;
+    if (m === 'пауза') return 'Зроблено. На паузі це просто приємний бонус';
+    if (m === 'латаю вчора') return k < 3 ? 'Є вогник. Ще ' + (3 - k) + ' до зарахованого дня' : k === 3 ? 'Сьогодні зараховано. Ще 1, і 25 грудня теж' : k === 4 ? '25 грудня залатано. Дні поспіль не обірвалися' : 'Ще один вогник. Обидва дні вже зараховано';
+    const l = goal - k; return l > 0 ? 'Є вогник. Ще ' + l + ' до зарахованого дня' : l === 0 ? (m === 'легкий день' ? 'Легкий день зараховано' : 'Маяк засвітився. День зараховано') : 'Ще один вогник. День уже зараховано';
+  }
+  park(id, v) { const p = this.ctx().parked || {}; if (v) p[id] = v; else delete p[id]; this.setCtx({ parked: p }); }
+  ret(k, d) { return (this.ctx().ret || {})[k] || d; }
+  setRet(k, v) { const r = this.ctx().ret || {}; r[k] = v; this.setCtx({ ret: r }); }
+  backHref() { const f = this.ctx().from; return f === 'now' ? 'E03a-Now.dc.html' : f === 'task' ? 'E04-Task.dc.html' : 'Main.dc.html'; }
+
+  constructor(p) { super(p); this.state = { sound: true, vib: true, anim: true, voice: 0, theme: 0, lang: 0, sheet: null }; }
+  renderVals() {
+    const s = this.state;
+    const O = { voice: ['Дружній', 'З гумором', 'Тренер без поблажок'], theme: ['Як у системі', 'Світла', 'Темна'], lang: ['Українська', 'English'] };
+    const L = (label, value, icon, href) => ({ isLink: true, isSw: false, isBtn: false, label, value, icon, href, act: () => { if (href === 'E22-Account.dc.html') this.setCtx({ acct: 'profile' }); if (href === 'E23-Privacy.dc.html') this.setRet('privacy', 'E20-Settings.dc.html'); if (href === 'E25-About.dc.html') this.setRet('about', 'E20-Settings.dc.html'); } });
+    const S = (k, label, icon) => ({ isLink: false, isSw: true, isBtn: false, label, icon, on: !!s[k], toggle: () => this.setState({ [k]: !s[k] }) });
+    const B = (k, label, icon) => ({ isLink: false, isSw: false, isBtn: true, label, icon, value: O[k][s[k]], cycle: () => this.setState({ sheet: k }) });
+    const k = s.sheet;
+    const SUB = { voice: ['Підтримую і радію разом', 'Жартую, але без колючок', 'Коротко й по справі, без поблажок'], theme: ['Як налаштовано в iPhone', '', ''] };
+    const T = { voice: 'Голос', theme: 'Тема', lang: 'Мова' };
+    const sheetVals = { sheet: !!k, sheetTitle: k ? T[k] : '', isLang: k === 'lang', notLang: !!k && k !== 'lang',
+      sheetHint: k === 'voice' ? 'Як я пишу в нагадуваннях і підказках. Голоси Premium після 31 грудня лишаються в підписці, без неї повернеться «Дружній».' : 'Як виглядає додаток.',
+      opts: k && k !== 'lang' ? O[k].map((label, i) => ({ label, sub: SUB[k][i] || '', prem: k === 'voice' && i > 0, on: s[k] === i, pick: () => this.setState({ [k]: i }) })) : [],
+      close: () => this.setState({ sheet: null }) };
+    return { crisis: () => this.setRet('crisis', 'E20-Settings.dc.html'),  ...sheetVals, groups: [
+      { title: 'Як я нагадую', rows: [L('Наполегливість', 'Помірно', 'i-bell', 'E20a-Persistence.dc.html'), L('Мій розпорядок', '', 'i-sun-horizon', 'E10-Anchors.dc.html'), L('Ніч без сповіщень', '23:00–08:00', 'i-moon-stars', 'E10-Anchors.dc.html')] },
+      { title: 'Відчуття', rows: [B('voice', 'Голос', 'i-chat-circle-text'), S('sound', 'Звук', 'i-speaker-high'), S('vib', 'Вібрація', 'i-vibrate'), S('anim', 'Анімації', 'i-sparkle'), B('theme', 'Тема', 'i-moon')] },
+      { title: 'Разом', rows: [L('Наш дім', 'Ти і Оля', 'i-house', 'E27-Home.dc.html')] },
+      { title: 'Акаунт і дані', rows: [L('Акаунт', '', 'i-user', 'E22-Account.dc.html'), L('Конфіденційність', '', 'i-shield-check', 'E23-Privacy.dc.html'), B('lang', 'Мова', 'i-globe'), L('Про додаток', '', 'i-info', 'E25-About.dc.html')] }
+    ] };
+  }
+}
+</script>
+</body>
+</html>
